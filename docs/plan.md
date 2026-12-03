@@ -1,0 +1,39 @@
+# Plan
+
+## Goal
+
+An output transform of our own for Alcedo Studio, for SDR and HDR displays, that replaces the
+OpenDRT code (GPL-3.0) of the application. The lab holds the research, the Python reference, and
+the measurements. The production code (Vulkan and Metal) is done in the Alcedo Studio repository.
+
+## Constraints from the user
+
+- The design is independent: it starts from colour science, from the public material of ACES 2.0
+  and OpenDRT, and from film processing. No GPL code goes into the result (2026-12-03).
+- The transform supports HDR (2026-12-03).
+- New ideas are wanted; the design does not have to follow an existing transform (2026-12-03).
+- Test images: `https://github.com/sobotka/Testing_Imagery`, cloned to `data/Testing_Imagery`
+  (2026-12-03).
+
+## Steps
+
+1. **Foundations.** Hue model and brilliance norm from data. Done 2026-12-03:
+   [hue_paths.md](findings/hue_paths.md), [brilliance_norm.md](findings/brilliance_norm.md).
+2. **Reference transform.** NumPy form of all stages, SDR and HDR. First form done 2026-12-03:
+   [design.md](design.md), `aldrt/transform.py`.
+3. **Measurement.** Ramp numbers and sheets against ACES 2.0. First run done 2026-12-03:
+   [rendering.md](findings/rendering.md).
+4. **Look review.** Sheets of the test images and of RAW files of the Alcedo Studio sample set,
+   SDR and HDR, reviewed by the user. Defaults of `purity`, `contrast`, `mid_grey_out`, and
+   `bezold_bruecke` change in place from the review.
+5. **Open design items.** A closed form or a fixed low step count for the display gamut stage;
+   the purity factor as a function of the display luminance (Hunt effect); a toe control; the
+   brightness of saturated colours against Helmholtz-Kohlrausch data.
+6. **Shader reference.** One Slang file and one Metal file with the same numbers as the NumPy form
+   to 1e-5, plus the time for each megapixel on the GPU.
+7. **Integration plan** for Alcedo Studio: the DRT method, its parameters, the HDR encodings, and
+   the archive of the OpenDRT code.
+
+## Items that need the user
+
+- A review of the sheets in `results/rendering/images/` (step 4).

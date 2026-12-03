@@ -1,0 +1,156 @@
+# ALDRT design
+
+ALDRT (Alcedo Display Transform) changes scene-linear RGB into display-linear RGB for an SDR or an
+HDR display. This file is the specification of the prototype in `aldrt/transform.py`. The
+measurements that support each statement are in [findings](findings/README.md).
+
+## Principles
+
+ALDRT has five principles. Each one is one closed-form stage.
+
+| Principle | Source | Stage |
+| --- | --- | --- |
+| Tone-map brilliance, not luminance | Gauge of the Rösch-MacAdam object colour solid; Evans (brilliance, zero grey content); Helmholtz-Kohlrausch effect | 2 |
+| Change purity in the density domain | Film: dye densities add, so a purity change is one factor on the log ratios of the channels | 3 |
+| Couple purity to the tone curve | Film: the dye amount of a layer follows the slope of its characteristic curve | 3 |
+| Give the hue shift that the eye would have had | Bezold-Brücke effect: at high intensity, hues move toward yellow and blue | 3b |
+| One family of tone curves for all displays | Möbius maps are closed under composition | 2 |
+
+ALDRT has no colour appearance model in the pixel path, no table, no cusp search, and no
+neighbourhood. The perceptual data is in the constants: the rendering basis comes from a fit to
+constant-hue data.
+
+## Symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| `x` | scene-linear input RGB, neutral = equal channels, mid grey = 0.18 |
+| `R` | RGB in the rendering basis |
+| `N` | brilliance of the scene colour |
+| `N'` | brilliance of the display colour, 1.0 = reference white |
+| `h` | headroom: peak luminance / reference white luminance (1 for SDR) |
+| `rho_i` | ratio `R_i / N` |
+| `c_i` | log ratio `ln rho_i` |
+| `k` | purity factor on the log ratios |
+| `d` | display-linear RGB in the display primaries |
+
+## Stage 0: bases
+
+All bases have the white D65, and the neutral axis of the input stays neutral.
+
+- **Rendering basis** (ratios): primaries xy `(0.7967, 0.2906)`, `(0.0239, 1.1994)`,
+  `(0.1186, -0.0793)`. It is the basis whose log-ratio plane has the best hue constancy on the
+  data of Hung and Berns and of Ebner and Fairchild, with BT.2020 inside at a ratio margin of 0.05.
+- **Norm basis** (brilliance): BT.2020. The largest channel in this basis reproduces the gauge of
+  the object colour solid with an RMS error of 5 % for chromaticities inside sRGB.
+
+## Stage 1: reach
+
+A colour outside the rendering basis has a negative channel. With `top = max(R)`, the distance of
+a channel is `dist_i = (top - R_i) / top`. Distances above 0.97 go through a hyperbola with slope 1
+at 0.97 and the asymptote 0.995. Each channel is then at least 0.005 of the largest channel, so
+all log ratios are finite. BT.2020 colours are not changed.
+
+## Stage 2: brilliance and tone
+
+```
+N  = ( mean_i ( B_i ^ p ) ) ^ (1/p)        B = R in the norm basis, p = 16
+u  = (N / 0.18) ^ g                        g = contrast (1.20)
+N' = a u / (u + b)
+```
+
+`N` equals the grey value on the neutral axis and tends to the largest channel for a saturated
+colour. `a` and `b` come from two conditions: mid grey goes to `mid_grey_out` (0.10), and the scene
+value `0.18 * 2^(6.5 + log2 h)` goes to the peak `h`.
+
+The curve is a hyperbola in `u`. Hyperbolas through the origin are Möbius maps and are closed under
+composition. For two displays 1 (lower peak) and 2 (higher peak) with the same `g`:
+
+```
+T1 = C(T2),   C(y) = A y / (y + B),   A = a1 b2 / (b2 - b1),   B = a2 b1 / (b2 - b1)
+```
+
+The SDR rendering of a neutral is thus an exact closed-form tone map of the HDR rendering. A gain
+map between the two renderings is a closed form of `N'`.
+
+For `h -> infinity` the curve tends to `0.10 (N / 0.18)^g`: a scene-linear image with the contrast
+`g`.
+
+## Stage 3: purity in the density domain
+
+A purity change multiplies all log ratios by `k`: `rho_i -> rho_i ^ k`. In a film, this is a change
+of the dye amounts. The colour moves on a ray of the log-ratio plane, which is a line of constant
+perceived hue to the accuracy of the fit. A larger `k` makes the smaller channels smaller and
+keeps the brilliance: the colour gets denser, not lighter.
+
+The factor follows the tone curve as the dye of a film layer does. In a film, each layer has the
+tone curve of its own exposure, and the ratio of two layers changes by the slope of the logarithm
+of the curve between the two exposures. ALDRT takes this slope once, between the smallest channel
+and `N`, and uses it for all channels:
+
+```
+depth  = ln( N / smooth_min(R) )
+secant = 1 - ( ln(u + b) - ln(u e^(-g depth) + b) ) / (g depth)
+k      = purity * secant                    purity = 1.15
+```
+
+For a colour near the neutral axis, `secant = 1 - N'/a`: the purity factor is the part of the
+range that is not used. For a deep colour the secant is larger, so saturated colours keep their
+purity longer than pale colours. The smallest channel gets the value that a tone curve on each
+channel gives; the middle channel keeps the hue.
+
+### Stage 3b: Bezold-Brücke shift
+
+The tone curve removes intensity. In the scene, that intensity moves hues toward yellow and blue.
+ALDRT applies this shift in the log-ratio plane. The plane has two axes: yellow-blue (the direction
+of 575 nm light) and red-green (the direction of 505 nm light). These are the hues that the
+Bezold-Brücke effect leaves in place. The red-green coordinate gets the factor
+
+```
+f_rg = (1 - t^2) ^ beta,   t = N'/a,   beta = bezold_bruecke (0.30)
+```
+
+Red and orange lights go to yellow before they go to white. Cyan and violet lights go to blue.
+Blue, green, and yellow keep their hue.
+
+The output of the stage is `R' = N' rho'/brilliance(rho')`: the display colour has the brilliance
+`N'` exactly.
+
+## Stage 4: display gamut and peak
+
+With the grey `G = N'` of equal brilliance, the distance of a display channel is
+`D_i = (G - d_i)/G`, and `D` is the 32-norm of the positive distances. A colour is outside the
+display gamut when `D > 1`. `D` in `[0.95, 1.30]` goes to `[0.95, 1]` through a hyperbola; larger
+distances go to 1.
+
+The colour goes to the distance on the log-ratio path of the rendering basis: a purity scale `s`
+in `(0, 1]` on all log ratios, found with 8 steps of a bracketed false-position search. The
+distance grows with `s`, so the search has one root. A straight line to the grey in display-linear
+light (`gamut_path = "linear"`) needs no search, but it turns deep reds to pink.
+
+**Peak limiter.** The largest display channel of a saturated colour is above its brilliance by
+`kappa = max(d)/N'`. The colour is scaled by `1 - w (1 - 1/kappa)`, `w = min(N'/h, 1)^4`. A neutral
+has `kappa = 1` and is not changed. At the peak, the largest channel equals the peak.
+
+## Parameters
+
+| Parameter | Default | Function |
+| --- | --- | --- |
+| `reference_white_nits`, `peak_nits` | 100, 100 | Display. HDR: 203 and the peak of the display |
+| `display_primaries` | sRGB | Primaries of the output |
+| `mid_grey_out` | 0.10 | Display-relative output of scene 0.18 |
+| `contrast` | 1.20 | Slope of the tone curve below the shoulder |
+| `clip_stops` | 6.5 | Scene stops above mid grey that reach the SDR peak |
+| `purity` | 1.15 | Purity factor below the shoulder |
+| `coupling` | 1.0 | Part of the dye coupling that is applied |
+| `bezold_bruecke` | 0.30 | Strength of the hue shift under shoulder compression |
+| `norm_p` | 16 | Power of the brilliance norm |
+| `gamut_threshold`, `gamut_limit` | 0.95, 1.30 | Start and end of the display gamut compression |
+
+## Known limits
+
+- The display gamut stage uses 8 search steps for each pixel. The other stages are closed forms.
+- The transform has no inverse form.
+- The purity factor does not change with the luminance of the display. The Hunt effect predicts a
+  lower factor for a brighter display.
+- The tone curve has no separate toe control.
