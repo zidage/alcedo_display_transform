@@ -64,9 +64,15 @@ The experiments and the comparison sheets: see [docs/running.md](docs/running.md
 
 ## Status
 
-A NumPy research prototype (1.7 s for each megapixel). The user reviewed the SDR look on test
+A NumPy research prototype (1.7 s for each megapixel). Yurun Zi reviewed the SDR look on test
 images. Next steps: a view of the HDR output on an HDR display, a GPU form, and the integration in
 Alcedo Studio. [docs/plan.md](docs/plan.md) has the steps.
+
+## Authorship
+
+The research in this repository is the work of Claude Fable 5.2, an AI model of Anthropic: the
+design of the transform, the experiments, the code, and the documents. Yurun Zi set the goal and
+the first plan, and reviewed and accepted the results.
 
 ## Originality and licence
 
