@@ -32,8 +32,9 @@
   and the SDR neutral scale is 2e-16 (2026-12-03).
 - On the test images of `sobotka/Testing_Imagery`, a check by eye of the SDR sheets found the
   ALDRT rendering near the ACES 2.0 rendering for natural scenes, and smoother than ACES 2.0 for
-  the blue beam of `Matas_Alexa_Mini_sample_BT709`. The user has not reviewed the sheets
-  (2026-12-03).
+  the blue beam of `Matas_Alexa_Mini_sample_BT709` (2026-12-03).
+- The user reviewed the sheets and is on the whole satisfied with the look of the present defaults
+  (2026-12-03, showcase).
 - The display gamut stage caps each display channel alone. The chroma noise of dark saturated
   areas is then at the level of OpenDRT (0.0049 against 0.0047 on the wall of `red_xmas_rec709`);
   the path on the log ratios had 0.0083, and the straight line to grey turns deep blue to purple
@@ -42,6 +43,19 @@
   noise).
 
 ## Entries
+
+### 2026-12-03 Showcase stage photo and the review of the user
+
+- **Source**: `python scripts/rendering/render_raw_sheets.py showcase`
+  (`showcase/DSC_7169.NEF` of the Alcedo Studio sample set: a guitar player under blue stage light;
+  31 % of the pixels are outside sRGB). The user reviewed the sheets of this day.
+- **Result**, check by eye of the author of the prototype: ALDRT is near OpenDRT. The background is
+  a deep blue, the skin under the blue light has no magenta part, the lit edge of the hand goes to
+  a cyan white, and the guitar keeps its cream colour. ACES 2.0 turns the face and the hand
+  magenta. ALDRT has a little more contrast than OpenDRT.
+- **Result**, the user: the look is on the whole satisfactory at this state (commit 1b1be17 and
+  this entry).
+- **Effect**: Current state, the statement on the review.
 
 ### 2026-12-03 Wide-gamut EXR files and daylight RAW files
 

@@ -42,6 +42,5 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
 
 ## Items that need the user
 
-- A review of the sheets in `results/rendering/images/` (step 6).
 - The 2499 DRT: a 3D LUT (65 points, input linear Rec.709 through a log shaper, output Rec.709
   SDR) that the user exports from DaVinci Resolve, or the choice to leave it out.

@@ -35,6 +35,7 @@ FILES = [
     "daylight/8471933047.rw2", "landscape/_DSC0726.ARW", "landscape/_DSC4756.ARW", "plant/_DSC0180.ARW",
     "plant/_DSC0237.ARW", "portrait/1099463.RW2", "portrait/P1031513.RW2", "portrait/P1031603.RW2",
     "street/_DSC0155.NEF",
+    "showcase/DSC_7169.NEF", "showcase/DSC_7169.dng",
 ]
 SPACE = "ITU-R BT.2020"
 
