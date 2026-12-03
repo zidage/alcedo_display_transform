@@ -1,7 +1,8 @@
-"""Render test images with ALDRT and with ACES 2.0 side by side (sRGB, SDR 100 nits).
+"""Render test images with ALDRT and with the reference transforms (sRGB display, SDR 100 nits).
 
 Run: python scripts/rendering/render_sheets.py [name filter]
-Output: results/rendering/images/<name>.png (left ALDRT, right ACES 2.0), not committed.
+Output: results/rendering/images/<name>.png, not committed. Tiles, left to right and top to
+bottom: ALDRT, ACES 2.0, OpenDRT, AgX (Blender). Each tile has its name in the top left corner.
 """
 
 from __future__ import annotations
@@ -46,10 +47,27 @@ IMAGES = [
 ]
 
 
-def render_pair(rgb: np.ndarray, space: str, params: transform.Params) -> tuple[np.ndarray, np.ndarray]:
-    ours = transform.encode_srgb(transform.render(rgb, io.input_matrix(space), params))
-    ref = baselines.aces2(io.to_ap0(rgb, space))
-    return ours, ref
+TILES = ("ALDRT", "ACES 2.0", "OpenDRT", "AgX (Blender)")
+
+
+def label(tile: np.ndarray, text: str) -> np.ndarray:
+    import cv2
+
+    im = np.ascontiguousarray((np.clip(tile, 0, 1) * 255 + 0.5).astype(np.uint8))
+    cv2.putText(im, text, (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3, cv2.LINE_AA)
+    cv2.putText(im, text, (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+    return im.astype(np.float64) / 255.0
+
+
+def render_tiles(rgb: np.ndarray, space: str, params: transform.Params) -> list[np.ndarray]:
+    tiles = []
+    for name in TILES:
+        if name == "ALDRT":
+            lin = transform.render(rgb, io.input_matrix(space), params)
+        else:
+            lin = baselines.reference_display_linear(name, rgb, space)
+        tiles.append(label(transform.encode_srgb(lin), name))
+    return tiles
 
 
 def main() -> None:
@@ -58,9 +76,11 @@ def main() -> None:
     for name, space, gain in IMAGES:
         if flt and flt not in name:
             continue
-        rgb = io.read_exr(DATA / name, max_side=1200) * gain
-        ours, ref = render_pair(rgb, space, params)
-        sheet = np.concatenate([ours, np.ones((ours.shape[0], 6, 3)), ref], axis=1)
+        rgb = io.read_exr(DATA / name, max_side=960) * gain
+        t = render_tiles(rgb, space, params)
+        v = np.ones((t[0].shape[0], 6, 3))
+        rows = [np.concatenate([t[0], v, t[1]], axis=1), np.concatenate([t[2], v, t[3]], axis=1)]
+        sheet = np.concatenate([rows[0], np.ones((6, rows[0].shape[1], 3)), rows[1]], axis=0)
         io.write_png(OUT / (Path(name).stem + ".png"), sheet)
         print(name, rgb.shape, f"max={rgb.max():.1f}")
 

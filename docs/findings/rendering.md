@@ -4,16 +4,26 @@
 
 - On 108 exposure ramps from -8 to +10 stops, the SDR and the HDR output of ALDRT stay in the
   range of the display, and the luminance never decreases with exposure (2026-12-03).
-- The largest change of the Oklab step between neighbour samples of a ramp is 0.0062 for ALDRT and
-  0.0095 for ACES 2.0 (2026-12-03).
-- The hue of ALDRT moves more than the hue of ACES 2.0 above mid grey: 6.9 degrees RMS in Oklab
-  with the Bezold-Brücke shift, 3.4 degrees without it, 1.9 degrees for ACES 2.0. The shift is
-  the designed part of this movement (2026-12-03).
+- The largest change of the Oklab step between neighbour samples of a ramp is 0.0062 for ALDRT,
+  0.0095 for ACES 2.0, 0.0054 for AgX (Blender), 0.0014 for AgX (Sobotka), and 0.0010 for OpenDRT.
+  OpenDRT and AgX (Sobotka) are smoother than ALDRT (2026-12-03, references).
+- Hue movement above mid grey, RMS in Oklab: ACES 2.0 1.9 degrees, ALDRT without the
+  Bezold-Brücke shift 3.4, AgX (Blender) 5.9, ALDRT 6.9, AgX (Sobotka) 7.5, OpenDRT 12.0. The shift
+  is the designed part of the ALDRT movement (2026-12-03, references).
+- ALDRT keeps more chroma at +3 stops than OpenDRT and AgX (0.088 against 0.072 and 0.066), and
+  goes to white earlier than all of them at +6 stops (0.015 against 0.020 to 0.025)
+  (2026-12-03, references).
+- By eye, three points of the ALDRT defaults are open against OpenDRT: skin under red light is
+  pinker, the neutral scale and the colour sweep reach white 2 to 3 stops earlier, and the image
+  has more contrast and darker skin (2026-12-03, references).
+- The 2499 DRT is not in the comparison: its only public form is an encrypted file with terms
+  that prohibit the extraction of the source (2026-12-03, references).
 - The tone curves of two displays nest exactly: the error of the closed-form map between the HDR
   and the SDR neutral scale is 2e-16 (2026-12-03).
 - On the test images of `sobotka/Testing_Imagery`, a check by eye of the SDR sheets found the
-  ALDRT rendering near the ACES 2.0 rendering for natural scenes, and smoother for the blue beam of
-  `Matas_Alexa_Mini_sample_BT709`. The user has not reviewed the sheets (2026-12-03).
+  ALDRT rendering near the ACES 2.0 rendering for natural scenes, and smoother than ACES 2.0 for
+  the blue beam of `Matas_Alexa_Mini_sample_BT709`. The user has not reviewed the sheets
+  (2026-12-03).
 - The gamut path on the log ratios is necessary for deep red light: the straight line to grey
   turned the faces of `red_xmas_rec709` pink (2026-12-03).
 - The NumPy prototype needs 3.3 s for each megapixel with the log-ratio gamut path and 0.9 s with
@@ -21,7 +31,48 @@
 
 ## Entries
 
+### 2026-12-03 References: OpenDRT and AgX
+
+- **Source**: `python scripts/rendering/measure_ramps.py`, `results/rendering/ramp_metrics.json`;
+  `python scripts/rendering/render_sheets.py`, sheets of four tiles (ALDRT, ACES 2.0, OpenDRT, AgX
+  of Blender). References, all as black boxes, SDR Rec.709: OpenDRT v1.1.0 (the DCTL file of
+  Alcedo Studio compiled without a change, default presets, input linear Rec.709, display preset
+  `srgb`, decoded with the power 2.2); AgX of `sobotka/AgX` commit `a66ad4b` (view AgX, decoded with
+  the power 2.2); AgX of Blender v4.5.0 (display sRGB, view AgX, decoded with the sRGB function).
+  The ramps have BT.2020 colours, so OpenDRT and AgX get negative Rec.709 values for the pure
+  ramps.
+- **Result**, ramps:
+
+  | Number | ALDRT | ACES 2.0 | OpenDRT | AgX (Blender) | AgX (Sobotka) |
+  | --- | --- | --- | --- | --- | --- |
+  | Luminance decreases | 0 | 0 | 0 | 0 (largest 6e-8) | 0 |
+  | Largest Oklab step | 0.0176 | 0.0195 | 0.0192 | 0.0171 | 0.0142 |
+  | Largest step change | 0.0062 | 0.0095 | 0.0010 | 0.0054 | 0.0014 |
+  | Hue drift, all (deg) | 5.22 | 1.56 | 9.50 | 4.55 | 7.25 |
+  | Hue drift above grey (deg) | 6.89 | 1.92 | 12.00 | 5.95 | 7.51 |
+  | Mean Oklab chroma at grey | 0.096 | 0.100 | 0.094 | 0.100 | 0.081 |
+  | Mean Oklab chroma at +3 stops | 0.088 | 0.097 | 0.072 | 0.066 | 0.058 |
+  | Mean Oklab chroma at +6 stops | 0.015 | 0.025 | 0.020 | 0.025 | 0.017 |
+
+  Neutral scale of OpenDRT (default preset): scene 0 gives the code value 0.020, not 0.
+- **Result**, checks by eye of the author of the prototype:
+  - `red_xmas_rec709`: skin under red light is orange-red in OpenDRT, deep red in ACES 2.0, red
+    with a pink part in ALDRT, pink and pale in AgX.
+  - `Matas_Alexa_Mini_sample_BT709`: the blue beam is violet and saturated in ALDRT, has a hard
+    edge in ACES 2.0, is blue and soft in OpenDRT, and pale in AgX.
+  - `Sweep_sRGB_Linear_Half_Zip`: ALDRT is white from about +8 stops, OpenDRT from about +11; the
+    upper rows of OpenDRT go through a warm white. The blue row of ALDRT and of OpenDRT has no
+    hard band; the blue row of ACES 2.0 has one.
+  - `alexa_BT_709`: ALDRT has the most contrast and the darkest skin of the four.
+- **2499 DRT**: `https://github.com/JuanPabloZambrano/DCTL`, folder `2499_DRT`, commit `88b5fbc`,
+  version 1.2.3. The transform exists only as an encrypted `.dctle` file. Its terms of use prohibit
+  the extraction of the source and permit LUTs for personal use. No rendering was made.
+- **Not done**: the HDR outputs of OpenDRT; a review by the user.
+- **Effect**: the statements of Current state that name "references".
+
 ### 2026-12-03 First renderings and ramp numbers
+
+The ACES 2.0 comparison of this entry is kept; the entry "References" adds OpenDRT and AgX.
 
 - **Source**: `python scripts/rendering/measure_ramps.py`, `results/rendering/ramp_metrics.json`;
   `python scripts/rendering/render_sheets.py`, sheets in `results/rendering/images/` (not

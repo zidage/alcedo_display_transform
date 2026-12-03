@@ -14,6 +14,7 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
 - New ideas are wanted; the design does not have to follow an existing transform (2026-12-03).
 - Test images: `https://github.com/sobotka/Testing_Imagery`, cloned to `data/Testing_Imagery`
   (2026-12-03).
+- The comparison shows OpenDRT, the 2499 DRT, and AgX beside ACES 2.0 (2026-12-03).
 
 ## Steps
 
@@ -21,8 +22,8 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
    [hue_paths.md](findings/hue_paths.md), [brilliance_norm.md](findings/brilliance_norm.md).
 2. **Reference transform.** NumPy form of all stages, SDR and HDR. First form done 2026-12-03:
    [design.md](design.md), `aldrt/transform.py`.
-3. **Measurement.** Ramp numbers and sheets against ACES 2.0. First run done 2026-12-03:
-   [rendering.md](findings/rendering.md).
+3. **Measurement.** Ramp numbers and sheets against ACES 2.0, OpenDRT, and AgX. Done 2026-12-03:
+   [rendering.md](findings/rendering.md). The 2499 DRT has no usable source.
 4. **Look review.** Sheets of the test images and of RAW files of the Alcedo Studio sample set,
    SDR and HDR, reviewed by the user. Defaults of `purity`, `contrast`, `mid_grey_out`, and
    `bezold_bruecke` change in place from the review.
@@ -37,3 +38,5 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
 ## Items that need the user
 
 - A review of the sheets in `results/rendering/images/` (step 4).
+- The 2499 DRT: a 3D LUT (65 points, input linear Rec.709 through a log shaper, output Rec.709
+  SDR) that the user exports from DaVinci Resolve, or the choice to leave it out.

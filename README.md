@@ -38,7 +38,9 @@ python scripts/hue_paths/fit_basis_with_gamut_margin.py
 python scripts/brilliance_norm/fit_solid_gauge.py
 python scripts/brilliance_norm/power_mean_error.py
 python scripts/rendering/measure_ramps.py
-python scripts/rendering/render_sheets.py        # left ALDRT, right ACES 2.0
+python scripts/comparison/build.py               # OpenDRT as a local library (needs g++)
+python scripts/comparison/fetch_agx.py           # AgX OpenColorIO configs
+python scripts/rendering/render_sheets.py        # ALDRT, ACES 2.0, OpenDRT, AgX
 ```
 
 ```python

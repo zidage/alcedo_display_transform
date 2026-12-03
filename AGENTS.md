@@ -21,7 +21,9 @@ This repository holds the research and the Python reference of **ALDRT**, the di
 The purpose of ALDRT is a transform without GPL code. Do not open, copy, or port the source code
 of OpenDRT, darktable, RawTherapee, or another GPL work for this repository, and do not read the
 OpenDRT files of the Alcedo Studio repository. Work from papers, public descriptions, and
-mathematics. Use ACES 2.0 only as a comparison rendering through OpenColorIO. Record each source
+mathematics. Use ACES 2.0 only as a comparison rendering through OpenColorIO. OpenDRT and AgX run as black
+boxes through `aldrt/baselines.py`; do not read `data/third_party/`, and change the glue code in
+`scripts/comparison/` only through an isolated agent that reports the interface alone. Record each source
 in `docs/findings/prior_art.md`.
 
 ## Findings, not decisions

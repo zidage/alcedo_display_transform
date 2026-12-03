@@ -101,8 +101,9 @@ def main() -> None:
         lin = transform.render(R, M_in, p)
         dt = time.perf_counter() - t0
         results[name] = metrics(lin, p.display_primaries, p.headroom) | {"seconds_per_megapixel_numpy": dt / (R.size / 3) * 1e6}
-    aces = srgb_decode(baselines.aces2(io.to_ap0(R, "ITU-R BT.2020")))
-    results["ACES 2.0 SDR sRGB (OpenColorIO 2.6)"] = metrics(aces.astype(np.float64), "sRGB", 1.0)
+    for ref in baselines.REFERENCES:
+        lin = baselines.reference_display_linear(ref, R, "ITU-R BT.2020")
+        results[f"{ref} SDR Rec.709"] = metrics(lin, "sRGB", 1.0)
 
     # Neutral scale and the nesting of the tone curves.
     g = 0.18 * 2.0 ** np.arange(-6.0, 9.0, 1.0)

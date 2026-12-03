@@ -19,7 +19,7 @@
     "mean_chroma_at_grey": 0.0962283513350611,
     "mean_chroma_plus_3_stops": 0.0880571096418152,
     "mean_chroma_plus_6_stops": 0.014662889883670958,
-    "seconds_per_megapixel_numpy": 3.176366539088008
+    "seconds_per_megapixel_numpy": 2.916379311021791
   },
   "ALDRT SDR sRGB, bezold_bruecke 0": {
     "min": 0.0,
@@ -35,7 +35,7 @@
     "mean_chroma_at_grey": 0.09632994598009689,
     "mean_chroma_plus_3_stops": 0.0965005162435302,
     "mean_chroma_plus_6_stops": 0.022575383227450837,
-    "seconds_per_megapixel_numpy": 3.17834610506621
+    "seconds_per_megapixel_numpy": 2.8844827580242507
   },
   "ALDRT SDR sRGB, linear gamut path": {
     "min": 0.0,
@@ -51,7 +51,7 @@
     "mean_chroma_at_grey": 0.09689195703363225,
     "mean_chroma_plus_3_stops": 0.0880393505514598,
     "mean_chroma_plus_6_stops": 0.014662889883670958,
-    "seconds_per_megapixel_numpy": 0.8072158361361083
+    "seconds_per_megapixel_numpy": 0.8532439333554428
   },
   "ALDRT HDR 1000 nits P3 (white 203)": {
     "min": 0.0,
@@ -67,22 +67,67 @@
     "mean_chroma_at_grey": 0.0664033834454245,
     "mean_chroma_plus_3_stops": 0.11557779252923346,
     "mean_chroma_plus_6_stops": 0.05996052075145043,
-    "seconds_per_megapixel_numpy": 3.14360791799466
+    "seconds_per_megapixel_numpy": 2.9658492976674125
   },
-  "ACES 2.0 SDR sRGB (OpenColorIO 2.6)": {
+  "ACES 2.0 SDR Rec.709": {
     "min": 0.0,
     "max": 1.0,
     "luminance_decreases": 0,
     "largest_luminance_decrease": 0.0,
-    "largest_step_oklab": 0.019470321266351915,
-    "largest_step_change_oklab": 0.00945070239596692,
-    "p99_step_change_oklab": 0.0007526047454452549,
-    "hue_drift_rms_deg_all": 1.5583135747259962,
-    "hue_drift_rms_deg_below_grey": 0.3203939526176564,
-    "hue_drift_rms_deg_above_grey": 1.9186113076530775,
-    "mean_chroma_at_grey": 0.09990788009849762,
-    "mean_chroma_plus_3_stops": 0.09719760289016123,
-    "mean_chroma_plus_6_stops": 0.024514476872460448
+    "largest_step_oklab": 0.019470337453013315,
+    "largest_step_change_oklab": 0.009450659762306322,
+    "p99_step_change_oklab": 0.0007526154640021758,
+    "hue_drift_rms_deg_all": 1.5583123335382394,
+    "hue_drift_rms_deg_below_grey": 0.3203941552067053,
+    "hue_drift_rms_deg_above_grey": 1.9186097280855208,
+    "mean_chroma_at_grey": 0.09990787640471527,
+    "mean_chroma_plus_3_stops": 0.09719760182520133,
+    "mean_chroma_plus_6_stops": 0.02451448220914552
+  },
+  "OpenDRT SDR Rec.709": {
+    "min": 0.0,
+    "max": 1.0,
+    "luminance_decreases": 0,
+    "largest_luminance_decrease": 0.0,
+    "largest_step_oklab": 0.019195005881951787,
+    "largest_step_change_oklab": 0.00099615668467673,
+    "p99_step_change_oklab": 0.0006109914761796776,
+    "hue_drift_rms_deg_all": 9.49971004968949,
+    "hue_drift_rms_deg_below_grey": 4.3685990529954,
+    "hue_drift_rms_deg_above_grey": 11.99843751792328,
+    "mean_chroma_at_grey": 0.09355988064830655,
+    "mean_chroma_plus_3_stops": 0.07224471230175651,
+    "mean_chroma_plus_6_stops": 0.019776144480730305
+  },
+  "AgX (Blender) SDR Rec.709": {
+    "min": 0.0,
+    "max": 1.0,
+    "luminance_decreases": 0,
+    "largest_luminance_decrease": 5.76497980464552e-08,
+    "largest_step_oklab": 0.017098173959442433,
+    "largest_step_change_oklab": 0.005423996575196339,
+    "p99_step_change_oklab": 0.0013158027557117116,
+    "hue_drift_rms_deg_all": 4.54748364726338,
+    "hue_drift_rms_deg_below_grey": 2.2786567533615885,
+    "hue_drift_rms_deg_above_grey": 5.949152284484667,
+    "mean_chroma_at_grey": 0.10014790738355153,
+    "mean_chroma_plus_3_stops": 0.0663760309087264,
+    "mean_chroma_plus_6_stops": 0.02514248795818106
+  },
+  "AgX (Sobotka) SDR Rec.709": {
+    "min": 0.0,
+    "max": 1.0,
+    "luminance_decreases": 0,
+    "largest_luminance_decrease": 0.0,
+    "largest_step_oklab": 0.014176206737915998,
+    "largest_step_change_oklab": 0.0013910434566398219,
+    "p99_step_change_oklab": 0.00041805859767829516,
+    "hue_drift_rms_deg_all": 7.252376891978063,
+    "hue_drift_rms_deg_below_grey": 7.0207973241024595,
+    "hue_drift_rms_deg_above_grey": 7.510483339452975,
+    "mean_chroma_at_grey": 0.08143250544730565,
+    "mean_chroma_plus_3_stops": 0.05821730154059553,
+    "mean_chroma_plus_6_stops": 0.017456769721743978
   },
   "neutral": {
     "scene": [

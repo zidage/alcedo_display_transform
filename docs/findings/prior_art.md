@@ -7,6 +7,13 @@
   OpenDRT, darktable, or another GPL work is in this repository (2026-12-03).
 - ACES 2.0 is used only as a comparison rendering, through the OpenColorIO 2.6 library
   (BSD-3-Clause). No ACES code is in this repository (2026-12-03).
+- OpenDRT and AgX are comparison renderings that run as black boxes. An isolated agent built the
+  glue code in `scripts/comparison/`, `aldrt/third_party_baselines.py`, and `aldrt/agx_baseline.py`
+  and reported only the interface. The author of ALDRT did not read the third-party files. The
+  third-party files are in `data/third_party/` and are not in the repository
+  (2026-12-03, comparison renderers).
+- The 2499 DRT has no usable public source: only an encrypted file, with terms that prohibit the
+  extraction of the source (2026-12-03, comparison renderers).
 - The code and the documents of this repository have the MIT licence. The test images of
   `data/Testing_Imagery` are not part of the repository.
 - Three parts of ALDRT have a known relation to published work (2026-12-03):
@@ -18,6 +25,25 @@
   these parts were derived in this lab.
 
 ## Entries
+
+### 2026-12-03 Comparison renderers
+
+- **Source**: `python scripts/comparison/build.py` and `python scripts/comparison/fetch_agx.py`;
+  the reports of the two agents that built them.
+- **Result**:
+
+  | Transform | Origin | Version | Licence | Form of use |
+  | --- | --- | --- | --- | --- |
+  | OpenDRT | `alcedo_studio/src/config/DRTs/OpenDRT.dctl` of Alcedo Studio | v1.1.0, SHA-256 `645ba897...` | GPL-3.0 | DCTL compiled without a change into a local library |
+  | AgX | `https://github.com/sobotka/AgX` | commit `a66ad4b` | none stated | OpenColorIO config |
+  | AgX of Blender | `projects.blender.org/blender/blender`, `release/datafiles/colormanagement` | tag v4.5.0 | Blender is GPL; the config names a licence file that is not in the tree | OpenColorIO config |
+  | 2499 DRT | `https://github.com/JuanPabloZambrano/DCTL`, `2499_DRT` | 1.2.3, commit `88b5fbc` | own terms of use, no source | not usable |
+
+  The glue code holds the names of the DCTL options that select the input and the output, and no
+  third-party algorithm text.
+- **Not done**: a rendering of the 2499 DRT. Its terms permit a LUT for personal use, which needs
+  DaVinci Resolve.
+- **Effect**: the two statements of Current state that name "comparison renderers".
 
 ### 2026-12-03 Sources of the first design
 
