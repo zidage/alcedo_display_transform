@@ -106,8 +106,11 @@ and `N`, and uses it for all channels:
 ```
 depth  = ln( N / smooth_min(R) )
 secant = 1 - ( ln(u + b) - ln(u e^(-g depth) + b) ) / (g depth)
-k      = purity * secant                    purity = 1.15
+k      = purity * secant ^ rolloff          purity = 1.28, rolloff = 1.9
 ```
+
+With `rolloff = 1` the factor is that of a film layer. The default 1.9 takes purity from the
+highlights earlier, which gives softer coloured lights; at mid grey the factor is 1.05.
 
 For a colour near the neutral axis, `secant = 1 - N'/a`: the purity factor is the part of the
 range that is not used. For a deep colour the secant is larger, so saturated colours keep their
@@ -124,9 +127,13 @@ at 70 and 222 degrees:
 
 ```
 field(theta) = G * product_i sin( (theta - z_i) / 2 )          G = 180 degrees
-w            = 1 - (1 - t^2)^hue_flow,   t = N'/h,   hue_flow = 0.70
+w            = 1 - (1 - t^2)^hue_flow * q^hue_flow_gamut       t = N'/h, hue_flow = 0.80, hue_flow_gamut = 0.7
 shift        = w * field(theta) * r^2 / (r^2 + 0.15^2)         r = radius of the log ratios
 ```
+
+`q = cap(D0, 1, n) / D0` is the part of the purity that the display gamut stage will keep, from
+the gamut distance `D0` of the colour before the hue flow. A colour far outside the display gamut
+thus takes the hue flow at every exposure: a deep blue light renders blue, not violet.
 
 The rotation by `shift` keeps the radius. Because `w <= 1` and `theta + field(theta)` rises with
 `theta`, a colour does not pass its attractor and two hues do not change their order. The factor
@@ -142,17 +149,18 @@ The output of the stage is `R' = N' rho'/brilliance(rho')`: the display colour h
 ## Stage 4: display gamut and peak
 
 With the grey `G = N'` of equal brilliance, the distance of a display channel is
-`D_i = (G - d_i)/G`, and `D` is the 32-norm of the positive distances. A colour is outside the
-display gamut when `D > 1`. The new distance is `cap(D, 1, 8)`: it is below 1 for every colour, so
-no channel is negative. A colour on the gamut edge (`D = 1`) goes to 0.917.
+`D_i = (G - d_i)/G`, and `D` is the 64-norm of the positive distances. A colour is outside the
+display gamut when `D > 1`. The new distance is `cap(D, 1, 16)`: it is below 1 for every colour, so
+no channel is negative. A colour on the gamut edge (`D = 1`) goes to 0.958, and a colour far
+outside goes to the edge to within 1 %: a blue light keeps less than 2 % of red and green.
 
 The colour goes to the distance on the log-ratio path of the rendering basis: a purity scale `s`
-in `(0, 1]` on all log ratios, found with 8 steps of a bracketed false-position search. The
+in `(0, 1]` on all log ratios, found with 16 steps of a bracketed false-position search. The
 distance grows with `s`, so the search has one root. A straight line to the grey in display-linear
 light (`gamut_path = "linear"`) needs no search, but it turns deep reds to pink.
 
 **Peak limiter.** The largest display channel of a saturated colour is above its brilliance by
-the excess `E` (the 32-norm of the positive `(d_i - G)/G`). The room below the peak is
+the excess `E` (the 64-norm of the positive `(d_i - G)/G`). The room below the peak is
 `h/G - 1`. The colour keeps the part `phi = cap(room / E, 1, 4)` of its excess: it is scaled by
 `(1 + E phi) / (1 + E)`. Because `phi <= room / E`, the largest channel stays below the peak. A
 neutral has `E = 0` and is not changed.
@@ -165,17 +173,20 @@ neutral has `E = 0` and is not changed.
 | `display_primaries` | sRGB | Primaries of the output |
 | `mid_grey_out` | 0.10 | Display-relative output of scene 0.18 |
 | `contrast` | 1.20 | Slope of the tone curve below the shoulder |
-| `purity` | 1.15 | Purity factor below the shoulder |
+| `purity` | 1.28 | Purity factor before the coupling; 1.05 at mid grey |
+| `rolloff` | 1.9 | Power on the dye coupling: a larger value takes purity from the highlights earlier |
 | `coupling` | 1.0 | Part of the dye coupling that is applied |
-| `hue_flow` | 0.70 | Rate of the hue flow under shoulder compression; 0 keeps the hue |
+| `hue_flow` | 0.80 | Rate of the hue flow under shoulder compression; 0 keeps the hue |
+| `hue_flow_gamut` | 0.7 | Rate of the hue flow from the purity that the display gamut removes |
 | `hue_flow_zeros_deg` | 0, 70, 138, 222 | Attractors (first and third) and repellers of the hue flow |
 | `norm_p` | 16 | Power of the brilliance norm |
-| `gamut_power` | 8 | Power of the gamut cap: a larger value keeps more purity at the gamut edge and gives a sharper bend |
+| `gamut_power` | 16 | Power of the gamut cap: a larger value keeps more purity at the gamut edge and gives a sharper bend |
 | `limiter_power`, `reach_power` | 4, 32 | Powers of the caps of the peak limiter and of the reach |
 
 ## Known limits
 
-- The display gamut stage uses 8 search steps for each pixel. The other stages are closed forms.
+- The display gamut stage uses 16 search steps for each pixel; with 8 steps the final clamp changes
+  values by up to 0.001. The other stages are closed forms.
 - The transform has no inverse form.
 - The purity factor does not change with the luminance of the display. The Hunt effect predicts a
   lower factor for a brighter display.

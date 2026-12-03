@@ -8,7 +8,9 @@
   0.10, the mid grey of ALDRT (2026-12-03).
 - In the highlights, the purity factor of the film falls as the dye coupling of ALDRT predicts.
   For a blue ramp from +2 to +6 stops the film has 0.99, 0.57, 0.32, 0.18, 0.09 and ALDRT has
-  0.79, 0.56, 0.34, 0.18, 0.09. The coupling stays as it is (2026-12-03).
+  0.79, 0.56, 0.34, 0.18, 0.09 with `rolloff` 1 (2026-12-03). The default `rolloff` is now 1.9
+  from a review of coloured lights: ALDRT then leaves the film in the highlights (blue: 0.33,
+  0.13, 0.04 at +2, +3, +4 stops) (rendering.md, 2026-12-03, softer coloured lights).
 - Below the shoulder, the film has a larger purity factor than ALDRT, and the factor depends on
   the hue: 1.5 to 2.1 for blue and cyan, 1.4 to 1.8 for red, 1.15 for yellow, against 0.9 to 1.1
   for ALDRT. In the shadows the factor of the film falls again. ALDRT does not copy these two

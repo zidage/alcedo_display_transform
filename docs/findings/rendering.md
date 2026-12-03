@@ -11,12 +11,14 @@
   hue stage 3.4, AgX (Blender) 5.9, ALDRT 6.9, AgX (Sobotka) 7.5, OpenDRT 12.0, measured with the
   first hue stage (2026-12-03, references). The hue flow that replaced it follows the film
   (film.md, 2026-12-03).
-- ALDRT keeps more chroma at +3 stops than OpenDRT and AgX (0.084 against 0.072 and 0.066), and
-  goes to white earlier than all of them at +6 stops (0.015 against 0.020 to 0.025)
-  (2026-12-03, references; ALDRT numbers of smoothness.md, 2026-12-03).
+- ALDRT has less chroma at +3 stops than OpenDRT and AgX (0.058 against 0.072 and 0.066) and goes
+  to white earlier than all of them (0.003 at +6 stops against 0.020 to 0.025): the roll-off of
+  purity is stronger since the review of coloured lights (2026-12-03, softer coloured lights).
 - The neutral scale has no clip point: SDR scene 0.18 gives 10.0 nits, 2.88 gives 75.6, 23 gives
   97.4; HDR (white 203, peak 1000) 0.18 gives 20.3, 2.88 gives 366, 23 gives 875
   (smoothness.md, 2026-12-03).
+- Blue lights far outside the display gamut render as a saturated blue with less than 2 % of red
+  and green, near OpenDRT (2026-12-03, softer coloured lights).
 - By eye, one point of the ALDRT defaults is open against OpenDRT: the image has more contrast
   and darker skin (2026-12-03, references). The pink skin under red light went with the hue flow
   (film.md, 2026-12-03). The early
@@ -35,6 +37,34 @@
   the straight path. No GPU form exists (2026-12-03).
 
 ## Entries
+
+### 2026-12-03 Softer coloured lights
+
+- **Source**: the user reviewed the sheets and named two defects: the bottle highlights of
+  `DSC_0454_BT709_linear` have a roll-off that is too weak and less soft than OpenDRT, and stage
+  lights need the same check. Crops of `DSC_0454_BT709_linear`, `Matas_Alexa_Mini_sample_BT709`,
+  `blue_bar_709`, `red_xmas_rec709` beside OpenDRT (temporary script); pixel values of the bottle.
+- **Result**, cause 1, purity at the gamut edge. A paper label under the blue lamp
+  (input Rec.709 -0.038, -0.077, 0.437): OpenDRT gives display (0, 0, 0.219), the film
+  (0.014, 0.011, 0.201), ALDRT before (0.006, 0.014, 0.239). The 2 to 6 % of red and green doubled
+  the luminance of the blue (0.029 against 0.016) and made it grey-violet. The source was the gamut
+  cap with power 8 and the 32-norm of two channels at the edge. With power 16 and the 64-norm the
+  label is (0.000, 0.015, 0.239) with the gamut flow.
+- **Result**, cause 2, hue of colours far outside the display gamut. The hue flow acted only near
+  the shoulder, so a deep blue at low exposure kept its violet part. `hue_flow_gamut` 0.7 moves
+  such a colour by the purity that the gamut stage removes. A value of 2.0 turned the wall teal.
+- **Result**, cause 3, purity in the highlights. `rolloff` 1.6, 1.9, and 2.2 with `purity` 1.25,
+  1.28, and 1.3 were compared by eye: 1.9 gives the beam of `Matas_Alexa_Mini_sample_BT709` a pale,
+  soft form near OpenDRT; 2.2 makes the skin of `red_xmas_rec709` pale; `hue_flow` 1.1 makes that
+  skin yellow, 0.8 keeps it orange-red.
+- **Result**, numbers on the ramps after the change: mean Oklab chroma at grey 0.093, at +3 stops
+  0.058 (0.084 before; OpenDRT 0.072), at +6 stops 0.003.
+- **Not done**: a review by the user of the new sheets; `AWGv4` and `EGamut` test images; HDR.
+  The Martini label of `DSC_0454_BT709_linear` is still a little more violet and has more local
+  contrast than in OpenDRT.
+- **Effect**: defaults `gamut_power` 16, `distance_p` 64, `gamut_iterations` 16, `rolloff` 1.9,
+  `purity` 1.28, `hue_flow` 0.8, `hue_flow_gamut` 0.7. Current state: the statement on chroma and
+  the statement on open points against OpenDRT.
 
 ### 2026-12-03 References: OpenDRT and AgX
 

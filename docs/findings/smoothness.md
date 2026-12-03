@@ -5,9 +5,14 @@
 - The measure is the step change: the largest second difference of the Oklab position along a
   sweep of the input. The sweeps are smooth themselves: exposure ramps, hue circles, and purity
   radii of the Oklab chroma plane (2026-12-03).
-- With the smooth forms, the step change of ALDRT is 0.0014 on exposure, 0.0006 on hue, and
-  0.00005 on purity. OpenDRT has 0.0038, 0.0004, and 0.0002. ALDRT is below OpenDRT on exposure
-  and purity and above it on hue (2026-12-03).
+- With the present defaults, the step change of ALDRT is 0.0033 on exposure, 0.0008 on hue, and
+  0.00008 on purity. OpenDRT has 0.0038, 0.0004, and 0.0002. ALDRT is below OpenDRT on exposure
+  and purity and above it on hue (2026-12-03, look defaults).
+- The purer gamut edge (`gamut_power` 16 in place of 8) costs the most: with 8 the exposure number
+  is 0.0018. The stronger roll-off (`rolloff` 1.9) lowers the hue number from 0.0014 to 0.0008
+  and raises the exposure number from 0.0020 to 0.0033 (2026-12-03, look defaults).
+- With `gamut_power` 16 the gamut search needs 16 steps: with 8 steps the final clamp changes
+  values by 0.001, with 12 by 0.00002, with 16 by 0 (2026-12-03, look defaults).
 - The piecewise forms of the first design had 0.0069, 0.0021, and 0.0013. Their sources were the
   pieces of the limits: the knee and the end of the gamut compression, the hard maximum of the
   display channels in the peak limiter, and the clip of saturated colours at the peak before their
@@ -17,15 +22,33 @@
   the sweeps (2026-12-03).
 - The dye coupling is a source of smoothness, not of steps: without it the step change is 0.0038
   on exposure and 0.0036 on hue (2026-12-03).
-- The power of the gamut cap is the remaining lever: 4 gives 0.0011 on exposure, 8 (the default)
-  0.0014, 16 gives 0.0024. A lower power takes more purity from colours near the gamut edge
-  (2026-12-03).
-- The cost of the smooth forms: the mean Oklab chroma at mid grey went from 0.096 to 0.092, and
-  the output never equals the peak (SDR scene 23 gives 97.4 nits) (2026-12-03).
+- The output never equals the peak (SDR scene 23 gives 97.4 nits) (2026-12-03).
 - The step change of the neutral ramp alone is 0.0006 for ALDRT, 0.0005 for ACES 2.0 and OpenDRT.
   This is the bend of the tone curve; it is the floor of the exposure number (2026-12-03).
 
 ## Entries
+
+### 2026-12-03 Look defaults: cost in step change
+
+- **Source**: `python scripts/smoothness/locate_steps.py` (`results/smoothness/step_sources.json`),
+  `python scripts/smoothness/candidates.py "<parameters>"`, after the change of the defaults in
+  rendering.md, 2026-12-03 "Softer coloured lights".
+- **Result** (exposure / hue / purity):
+
+  | Parameters | Exposure | Hue | Purity |
+  | --- | --- | --- | --- |
+  | Defaults before (gamut 8, distance 32, rolloff 1, no gamut flow) | 0.00108 | 0.00062 | 0.00005 |
+  | Present defaults | 0.00325 | 0.00079 | 0.00008 |
+  | Present, `gamut_power` 8 | 0.00176 | 0.00079 | 0.00006 |
+  | Present, `gamut_power` 32 | 0.00542 | 0.00079 | 0.00012 |
+  | Present, `rolloff` 1 | 0.00204 | 0.00138 | 0.00009 |
+  | Present, `hue_flow_gamut` 0 | 0.00325 | 0.00079 | 0.00008 |
+  | OpenDRT | 0.00382 | 0.00039 | 0.00020 |
+
+  Final clamp on the sweeps by search steps: 8 steps 1.1e-3, 12 steps 1.7e-5, 16 steps 0.
+  Ramps of `measure_ramps.py`: largest change of the step length 0.0027 (0.0010 before).
+  NumPy time: 5.6 s for each megapixel.
+- **Effect**: the statements of Current state that name "look defaults".
 
 ### 2026-12-03 Sources of the step changes and the smooth forms
 

@@ -73,11 +73,13 @@ class Params:
     norm_basis: str = "ITU-R BT.2020"
     norm_p: float = 16.0
     ratio_p: float = 8.0  # power of the smooth minimum of the dye coupling
-    distance_p: float = 32.0  # power of the norm of the gamut distances
+    distance_p: float = 64.0  # power of the norm of the gamut distances
     # Purity
-    purity: float = 1.15  # gain of the log ratios below the shoulder
+    purity: float = 1.28  # gain of the log ratios; with rolloff 1.9 the factor at mid grey is 1.05
     coupling: float = 1.0  # 1: purity follows the slope of the tone curve as in a dye layer
-    hue_flow: float = 0.70  # rate of the hue shift toward the attractors under shoulder compression
+    rolloff: float = 1.9  # power on the coupling: above 1 the highlights lose purity earlier
+    hue_flow_gamut: float = 0.7  # rate of the hue flow from the purity that the display gamut removes
+    hue_flow: float = 0.80  # rate of the hue shift toward the attractors under shoulder compression
     hue_flow_gain_deg: float = 180.0  # scale of the largest shift
     hue_flow_fade: float = 0.15  # log-ratio radius below which the shift fades out
     # Zeros of the shift in the log-ratio plane, degrees from the yellow axis toward green:
@@ -87,9 +89,9 @@ class Params:
     reach_floor: float = 0.005  # lowest ratio of a channel to the largest channel after the reach
     reach_power: float = 32.0  # sharpness of the reach cap
     # Display gamut
-    gamut_power: float = 8.0  # sharpness of the gamut cap: larger keeps more purity at the edge
+    gamut_power: float = 16.0  # sharpness of the gamut cap: larger keeps more purity at the edge
     gamut_path: str = "log"  # "log": along the log-ratio path; "linear": straight line to grey
-    gamut_iterations: int = 8
+    gamut_iterations: int = 16
     limiter_power: float = 4.0  # sharpness of the peak limiter
     extras: dict = field(default_factory=dict)
 
@@ -175,7 +177,7 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     depth = np.maximum(np.log(Nsafe / np.maximum(low, _EPS)), 1e-4)
     gd = p.contrast * depth
     secant = 1.0 - (np.log(u + b) - np.log(u * np.exp(-gd) + b)) / gd
-    k = p.purity * (1.0 - p.coupling * (1.0 - secant))
+    k = p.purity * (1.0 - p.coupling * (1.0 - secant)) ** p.rolloff
 
     # 3b. Hue flow: under shoulder compression the hue moves toward two attractors, yellow and
     #     cyan-blue, as it does in a film print. The shift field has its zeros at the attractors
@@ -190,7 +192,19 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     field = np.radians(p.hue_flow_gain_deg) * np.ones_like(theta)
     for zero in p.hue_flow_zeros_deg:
         field = field * np.sin(0.5 * (theta - np.radians(zero)))
-    f_rg = 1.0 - (1.0 - t * t) ** p.hue_flow
+    keep = (1.0 - t * t) ** p.hue_flow
+    if p.hue_flow_gamut > 0.0:
+        # The display gamut stage will remove purity from a colour outside the gamut. That loss
+        # moves the hue as the loss in the shoulder does. The part that stays is taken from the
+        # distance of the colour before the hue flow.
+        c0 = k[..., None] * cp
+        r0 = np.exp(c0 - np.max(c0, axis=-1, keepdims=True))
+        d0 = (N_out[..., None] * r0 / brilliance(r0)[..., None]) @ (
+            np.linalg.inv(cm.space_matrix_d65(p.display_primaries)) @ M_RENDER_TO_XYZ).T
+        g0 = np.maximum(N_out, _EPS)[..., None]
+        D0 = smooth_max_positive(np.maximum((g0 - d0) / g0, 0.0), p.distance_p)
+        keep = keep * (soft_cap(D0, 1.0, p.gamut_power) / np.maximum(D0, _EPS)) ** p.hue_flow_gamut
+    f_rg = 1.0 - keep
     shift = f_rg * field * radius2 / (radius2 + p.hue_flow_fade**2)
     cs_, sn_ = np.cos(shift), np.sin(shift)
     cp2 = (pa * cs_ - pb * sn_)[..., None] * E_PLANE_1 + (pa * sn_ + pb * cs_)[..., None] * E_PLANE_2
