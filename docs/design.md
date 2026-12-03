@@ -17,8 +17,8 @@ ALDRT has five principles. Each one is one closed-form stage.
 | One family of tone curves for all displays | Möbius maps are closed under composition | 2 |
 | No piece and no threshold in a stage | Each limit is the same smooth cap; a kink of a stage is a visible band in a gradient | 1, 4 |
 
-ALDRT has no colour appearance model in the pixel path, no table, no cusp search, and no
-neighbourhood. The perceptual data is in the constants: the rendering basis comes from a fit to
+ALDRT has no colour appearance model in the pixel path, no table, no search, and no
+neighbourhood: every stage is a closed form. The perceptual data is in the constants: the rendering basis comes from a fit to
 constant-hue data.
 
 ## Symbols
@@ -148,16 +148,23 @@ The output of the stage is `R' = N' rho'/brilliance(rho')`: the display colour h
 
 ## Stage 4: display gamut and peak
 
-With the grey `G = N'` of equal brilliance, the distance of a display channel is
-`D_i = (G - d_i)/G`, and `D` is the 64-norm of the positive distances. A colour is outside the
-display gamut when `D > 1`. The new distance is `cap(D, 1, 16)`: it is below 1 for every colour, so
-no channel is negative. A colour on the gamut edge (`D = 1`) goes to 0.958, and a colour far
-outside goes to the edge to within 1 %: a blue light keeps less than 2 % of red and green.
+With the grey `G = N'` of equal brilliance, the distance of a display channel below the grey is
+`D_i = (G - d_i)/G`. A channel is negative when `D_i > 1`. Each channel alone takes the cap:
 
-The colour goes to the distance on the log-ratio path of the rendering basis: a purity scale `s`
-in `(0, 1]` on all log ratios, found with 16 steps of a bracketed false-position search. The
-distance grows with `s`, so the search has one root. A straight line to the grey in display-linear
-light (`gamut_path = "linear"`) needs no search, but it turns deep reds to pink.
+```
+d_i = G (1 - cap(D_i, 1, 16))        for D_i > 0;   a channel above the grey is not changed
+```
+
+The new distance is below 1, so no channel is negative. A channel on the gamut edge (`D_i = 1`)
+goes to 0.958 and a channel far outside to within 1 % of the edge. A colour far outside the
+display gamut goes to the nearest edge or primary of the display: a deep blue light becomes the
+blue of the display.
+
+A channel depends on no other channel. Sensor noise in one channel thus stays in that channel and
+is compressed by the cap. A common purity scale on the log ratios (`gamut_path = "log"`, the
+earlier default) keeps the hue of the rendering basis, but it raises small noisy channels by a
+power below 1 and doubles the chroma noise of dark saturated areas; it also needs a search. A
+straight line to the grey (`gamut_path = "linear"`) turns deep blue to purple.
 
 **Peak limiter.** The largest display channel of a saturated colour is above its brilliance by
 the excess `E` (the 64-norm of the positive `(d_i - G)/G`). The room below the peak is

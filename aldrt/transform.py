@@ -90,7 +90,7 @@ class Params:
     reach_power: float = 32.0  # sharpness of the reach cap
     # Display gamut
     gamut_power: float = 16.0  # sharpness of the gamut cap: larger keeps more purity at the edge
-    gamut_path: str = "log"  # "log": along the log-ratio path; "linear": straight line to grey
+    gamut_path: str = "channel"  # "channel": each display channel alone; "log": along the log-ratio path; "linear": straight line to grey
     gamut_iterations: int = 16
     limiter_power: float = 4.0  # sharpness of the peak limiter
     extras: dict = field(default_factory=dict)
@@ -220,7 +220,13 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     D = smooth_max_positive(below, p.distance_p)
     Dc = soft_cap(D, 1.0, p.gamut_power)
     q = (Dc / np.maximum(D, _EPS))[..., None]
-    if p.gamut_path == "linear":
+    if p.gamut_path == "channel":
+        # Each display channel alone: its distance below the grey goes through the cap. A channel
+        # depends on no other channel, so noise in one channel stays in that channel, and a colour
+        # far outside the gamut goes to the nearest primary or edge of the display.
+        d = g * (1.0 - soft_cap(below, 1.0, p.gamut_power)) + np.maximum(d - g, 0.0)
+        q = np.ones_like(D)[..., None]
+    elif p.gamut_path == "linear":
         # Straight line to the grey in display-linear light (a line of constant dominant
         # wavelength).
         d = g + q * (d - g)

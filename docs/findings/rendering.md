@@ -31,12 +31,48 @@
   ALDRT rendering near the ACES 2.0 rendering for natural scenes, and smoother than ACES 2.0 for
   the blue beam of `Matas_Alexa_Mini_sample_BT709`. The user has not reviewed the sheets
   (2026-12-03).
-- The gamut path on the log ratios is necessary for deep red light: the straight line to grey
-  turned the faces of `red_xmas_rec709` pink (2026-12-03).
-- The NumPy prototype needs 3.3 s for each megapixel with the log-ratio gamut path and 0.9 s with
-  the straight path. No GPU form exists (2026-12-03).
+- The display gamut stage caps each display channel alone. The chroma noise of dark saturated
+  areas is then at the level of OpenDRT (0.0049 against 0.0047 on the wall of `red_xmas_rec709`);
+  the path on the log ratios had 0.0083, and the straight line to grey turns deep blue to purple
+  (2026-12-03, chroma noise).
+- The NumPy prototype needs 1.7 s for each megapixel. No GPU form exists (2026-12-03, chroma
+  noise).
 
 ## Entries
+
+### 2026-12-03 Chroma noise and the per-channel gamut cap
+
+- **Source**: the user saw green noise in `red_xmas_rec709`. `python scripts/rendering/measure_noise.py`
+  (`results/rendering/noise.json`): flat patches with sensor noise, Oklab of the rendering minus a
+  9 x 9 box mean, RMS on L and on the chroma plane. `python scripts/rendering/render_raw_sheets.py`:
+  9 camera RAW files of the Alcedo Studio sample set (artificial light, night, blue clipping)
+  through LibRaw to scene-linear BT.2020.
+- **Result**, RMS of the chroma noise (a, b):
+
+  | Patch | ALDRT, log path | ALDRT, linear path | ALDRT, channel cap | OpenDRT | ACES 2.0 |
+  | --- | --- | --- | --- | --- | --- |
+  | `red_xmas` wall | 0.0083 | 0.0060 | 0.0049 | 0.0047 | 0.0083 |
+  | `red_xmas` jacket | 0.0132 | 0.0112 | 0.0112 | 0.0115 | 0.0149 |
+  | `red_xmas` cheek | 0.0046 | 0.0040 | 0.0036 | 0.0033 | 0.0056 |
+  | `blue_bar` ceiling | 0.0142 | 0.0142 | 0.0143 | 0.0149 | 0.0197 |
+  | `DSC_0454` wall | 0.0019 | 0.0009 | 0.0006 | 0.0008 | 0.0018 |
+
+  The hue flow was not the source: without it the log path has 0.0080 on the wall.
+- **Result**, cause. The log path solves one purity scale `s` for all log ratios. A colour far
+  outside the gamut has `s` near 0.4, and a small channel `e` becomes `e^s`: its noise grows, and
+  the noise of the most negative channel moves `s` and through it the other channels.
+- **Result**, the other paths by eye: the linear path turns the deep blue of
+  `DSC_0454_BT709_linear` to purple, also with `hue_flow_gamut` 2.5. The channel cap gives a
+  saturated blue bottle near OpenDRT, a red-orange skin in `red_xmas_rec709`, and a soft beam in
+  `Matas_Alexa_Mini_sample_BT709`.
+- **Result**, numbers with the channel cap: step change 0.0032 / 0.0008 / 0.00008 (no change);
+  final clamp 0 on the sweeps; NumPy time 1.7 s for each megapixel (5.6 s with the search).
+  Camera RAW sheets by eye (`artificial_lights/3754960364`, `artificial_lights/1853211847`,
+  `night/4928099113`): no defect seen; ALDRT has a little more contrast than OpenDRT.
+- **Not done**: `night/DSC_4182.NEF` (the LibRaw of rawpy does not read it); the other 6 RAW sheets
+  were rendered but not viewed; `AWGv4` and `EGamut` EXR files.
+- **Effect**: default `gamut_path` "channel". Current state: the noise statement, the time, and the
+  statement on the gamut path.
 
 ### 2026-12-03 Softer coloured lights
 

@@ -26,7 +26,7 @@ from film (densities, dye coupling) and its constants from psychophysical data.
 5. **One family of tone curves.** The SDR tone curve is an exact closed-form map of the HDR tone
    curve, for each pair of displays.
 
-No colour appearance model, table, or neighbourhood is in the pixel path. No stage has a piece or
+No colour appearance model, table, search, or neighbourhood is in the pixel path. No stage has a piece or
 a threshold: every limit is one smooth cap, and the step changes on exposure, hue, and purity
 sweeps are level with OpenDRT or below it.
 
@@ -46,6 +46,8 @@ python scripts/comparison/build.py               # OpenDRT as a local library (n
 python scripts/comparison/fetch_agx.py           # AgX OpenColorIO configs
 python scripts/film/rolloff_study.py             # needs D:\Projects\alcedo-film-lab and its venv
 python scripts/rendering/render_sheets.py        # ALDRT, film print, OpenDRT, ACES 2.0, AgX
+python scripts/rendering/render_raw_sheets.py    # the same on camera RAW files
+python scripts/rendering/measure_noise.py
 ```
 
 ```python

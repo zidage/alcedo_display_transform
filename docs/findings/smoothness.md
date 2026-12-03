@@ -11,8 +11,9 @@
 - The purer gamut edge (`gamut_power` 16 in place of 8) costs the most: with 8 the exposure number
   is 0.0018. The stronger roll-off (`rolloff` 1.9) lowers the hue number from 0.0014 to 0.0008
   and raises the exposure number from 0.0020 to 0.0033 (2026-12-03, look defaults).
-- With `gamut_power` 16 the gamut search needs 16 steps: with 8 steps the final clamp changes
-  values by 0.001, with 12 by 0.00002, with 16 by 0 (2026-12-03, look defaults).
+- The gamut stage is now a cap on each display channel with no search; the step changes are the
+  same (0.0032, 0.0008, 0.00008) and the final clamp changes no value (rendering.md, 2026-12-03,
+  chroma noise).
 - The piecewise forms of the first design had 0.0069, 0.0021, and 0.0013. Their sources were the
   pieces of the limits: the knee and the end of the gamut compression, the hard maximum of the
   display channels in the peak limiter, and the clip of saturated colours at the peak before their
