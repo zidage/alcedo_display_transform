@@ -62,8 +62,6 @@ class Params:
     mid_grey_in: float = 0.18
     mid_grey_out: float = 0.10  # display-relative output of mid grey
     contrast: float = 1.20  # log-log slope below the shoulder
-    clip_stops: float = 6.5  # scene stops above mid grey that reach the SDR peak
-    clip_stops_per_headroom_stop: float = 1.0
     # Brilliance norm: power mean of the channels in the norm basis
     norm_basis: str = "ITU-R BT.2020"
     norm_p: float = 16.0
@@ -74,14 +72,13 @@ class Params:
     coupling: float = 1.0  # 1: purity follows the slope of the tone curve as in a dye layer
     bezold_bruecke: float = 0.30  # strength of the hue shift under shoulder compression
     # Reach: colours outside the rendering basis
-    reach_threshold: float = 0.97
     reach_floor: float = 0.005  # lowest ratio of a channel to the largest channel after the reach
+    reach_power: float = 32.0  # sharpness of the reach cap
     # Display gamut
-    gamut_threshold: float = 0.95
-    gamut_limit: float = 1.30  # distance that goes to the gamut boundary; larger distances clip
+    gamut_power: float = 8.0  # sharpness of the gamut cap: larger keeps more purity at the edge
     gamut_path: str = "log"  # "log": along the log-ratio path; "linear": straight line to grey
     gamut_iterations: int = 8
-    limiter_power: float = 4.0
+    limiter_power: float = 4.0  # sharpness of the peak limiter
     extras: dict = field(default_factory=dict)
 
     @property
@@ -101,29 +98,27 @@ def smooth_min(R: np.ndarray, p: float) -> np.ndarray:
     return (m * np.mean((m / np.maximum(R, _EPS)) ** p, axis=-1, keepdims=True) ** (-1.0 / p))[..., 0]
 
 
-def soft_limit(d: np.ndarray, threshold: float, limit: float) -> np.ndarray:
-    """Identity below the threshold; above it a hyperbola with slope 1 at the threshold and the
-    asymptote `limit`."""
-    span = limit - threshold
-    v = np.maximum(d - threshold, 0.0) / span
-    return np.where(d > threshold, threshold + span * v / (1.0 + v), d)
+def soft_cap(x: np.ndarray, limit: float, power: float) -> np.ndarray:
+    """x / (1 + (x / limit) ** power) ** (1 / power) for x >= 0.
+
+    Slope 1 at 0, below min(x, limit) everywhere, tends to `limit`. The function has no threshold
+    and no piece: it is smooth to every order for x > 0.
+    """
+    x = np.maximum(x, 0.0)
+    return x / (1.0 + (x / limit) ** power) ** (1.0 / power)
 
 
 def tone_constants(p: Params) -> tuple[float, float]:
     """(a, b) of T(N) = a u / (u + b), u = (N / mid_grey_in) ** contrast.
 
-    Two conditions: mid grey goes to mid_grey_out, and the scene value `clip` goes to the peak.
+    Two conditions: mid grey goes to mid_grey_out, and the asymptote is the peak. The curve has no
+    clip point: the output stays below the peak for every scene value.
     """
     h = p.headroom
-    stops = p.clip_stops + p.clip_stops_per_headroom_stop * np.log2(h)
-    u_clip = (2.0**stops) ** p.contrast
     y = p.mid_grey_out
-    # a / (1 + b) = y and a u_clip / (u_clip + b) = h
-    b = u_clip * (h - y) / (y * u_clip - h)
-    a = y * (1.0 + b)
-    if not (b > 0 and a > 0):
-        raise ValueError("The tone conditions have no solution: raise clip_stops.")
-    return float(a), float(b)
+    if not 0.0 < y < h:
+        raise ValueError("mid_grey_out must be between 0 and the headroom.")
+    return float(h), float(h / y - 1.0)
 
 
 def tonescale(N: np.ndarray, p: Params) -> np.ndarray:
@@ -145,7 +140,7 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     # 1. Reach: bring every colour into the rendering basis with a ratio floor.
     top = np.maximum(np.max(R, axis=-1, keepdims=True), _EPS)
     dist = (top - R) / top
-    R = top * (1.0 - soft_limit(dist, p.reach_threshold, 1.0 - p.reach_floor))
+    R = top * (1.0 - soft_cap(dist, 1.0 - p.reach_floor, p.reach_power))
     R = np.where(np.max(rgb @ (M_XYZ_TO_RENDER @ M_in_to_XYZ).T, axis=-1, keepdims=True) > 0, R, 0.0)
 
     # 2. Brilliance and its tone curve.
@@ -188,10 +183,8 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     g = np.maximum(N_out, _EPS)[..., None]
     below = np.maximum((g - d) / g, 0.0)
     D = smooth_max_positive(below, p.distance_p)
-    e = p.gamut_limit - p.gamut_threshold
-    asymptote = p.gamut_threshold + e * (1.0 - p.gamut_threshold) / (p.gamut_limit - 1.0)
-    Dc = np.minimum(soft_limit(D, p.gamut_threshold, asymptote), 1.0)
-    q = np.where(D > p.gamut_threshold, Dc / np.maximum(D, _EPS), 1.0)[..., None]
+    Dc = soft_cap(D, 1.0, p.gamut_power)
+    q = (Dc / np.maximum(D, _EPS))[..., None]
     if p.gamut_path == "linear":
         # Straight line to the grey in display-linear light (a line of constant dominant
         # wavelength).
@@ -205,7 +198,7 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
             dd = (N_out[..., None] * r / brilliance(r)[..., None]) @ M_disp.T
             return smooth_max_positive(np.maximum((g - dd) / g, 0.0), p.distance_p), dd
 
-        need = D > p.gamut_threshold
+        need = D > 1e-6
         lo = np.zeros_like(D)
         hi = np.ones_like(D)
         f_lo = -Dc
@@ -224,15 +217,19 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
         _f, d = distance(s)
         q = s[..., None]
     # Peak limiter: the largest channel of a saturated colour is above its brilliance by the
-    # factor kappa. Near the peak the colour gives that factor back; a neutral has kappa = 1.
-    m = np.max(d, axis=-1)
-    kappa = np.maximum(m / g[..., 0], 1.0)
-    w = np.minimum(N_out / h, 1.0) ** p.limiter_power
-    d = d * (1.0 - w * (1.0 - 1.0 / kappa))[..., None]
+    # excess E. The colour keeps the part phi of the excess that the room below the peak permits;
+    # phi <= room / E, so the largest channel stays below the peak. A neutral has E = 0.
+    E = smooth_max_positive(np.maximum((d - g) / g, 0.0), p.distance_p)
+    room = np.maximum(h / g[..., 0] - 1.0, 0.0)
+    phi = soft_cap(room / np.maximum(E, _EPS), 1.0, p.limiter_power)
+    d = d * ((1.0 + E * phi) / (1.0 + E))[..., None]
+    kappa = 1.0 + E
+    unclipped = d
     d = np.clip(d, 0.0, h)
     d = np.where((N > _EPS)[..., None], d, 0.0)
     if stages is not None:
-        stages.update({"R": R, "N": N, "N_out": N_out, "k": k, "f_rg": f_rg, "R2": R2, "q": q[..., 0], "kappa": kappa})
+        stages.update({"R": R, "N": N, "N_out": N_out, "k": k, "f_rg": f_rg, "R2": R2, "q": q[..., 0], "kappa": kappa,
+                       "clip_change": np.max(np.abs(d - unclipped), axis=-1)})
     return d
 
 

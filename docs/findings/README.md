@@ -9,6 +9,7 @@ data. Each file holds the present knowledge of its category and the dated entrie
 | [hue_paths.md](hue_paths.md) | Hue constancy of purity paths against psychophysical data |
 | [brilliance_norm.md](brilliance_norm.md) | Norms for the tone-mapped quantity against the object colour solid |
 | [rendering.md](rendering.md) | Renderings: numbers on ramps and checks of test images by eye |
+| [smoothness.md](smoothness.md) | Step changes on exposure, hue, and purity sweeps, and their sources |
 
 ## Structure of a findings file
 

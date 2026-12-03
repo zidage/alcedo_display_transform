@@ -112,6 +112,7 @@ def main() -> None:
     hdr = cases["ALDRT HDR 1000 nits P3 (white 203)"]
     y_sdr = transform.render(grey, M_in, sdr)[:, 1]
     y_hdr = transform.render(grey, M_in, hdr)[:, 1]
+    sdr_curve = transform.tonescale(g, sdr)
     a1, b1 = transform.tone_constants(sdr)
     a2, b2 = transform.tone_constants(hdr)
     # T_sdr = C(T_hdr) with C(y) = A y / (y + B): a Moebius map, from u = b2 y / (a2 - y).
@@ -122,7 +123,7 @@ def main() -> None:
     results["neutral"] = {
         "scene": g.tolist(), "sdr_display_relative": y_sdr.tolist(), "hdr_display_relative": y_hdr.tolist(),
         "hdr_nits": (y_hdr * 203.0).tolist(), "sdr_nits": (y_sdr * 100.0).tolist(),
-        "nesting_max_error": float(np.max(np.abs(nest - transform.tonescale(g, sdr)))),
+        "nesting_max_error": float(np.max(np.abs(nest - sdr_curve))),
         "nesting_A": A, "nesting_B": B,
     }
     OUT.mkdir(parents=True, exist_ok=True)

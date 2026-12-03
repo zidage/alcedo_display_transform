@@ -15,6 +15,7 @@ ALDRT has five principles. Each one is one closed-form stage.
 | Couple purity to the tone curve | Film: the dye amount of a layer follows the slope of its characteristic curve | 3 |
 | Give the hue shift that the eye would have had | Bezold-Brücke effect: at high intensity, hues move toward yellow and blue | 3b |
 | One family of tone curves for all displays | Möbius maps are closed under composition | 2 |
+| No piece and no threshold in a stage | Each limit is the same smooth cap; a kink of a stage is a visible band in a gradient | 1, 4 |
 
 ALDRT has no colour appearance model in the pixel path, no table, no cusp search, and no
 neighbourhood. The perceptual data is in the constants: the rendering basis comes from a fit to
@@ -44,12 +45,25 @@ All bases have the white D65, and the neutral axis of the input stays neutral.
 - **Norm basis** (brilliance): BT.2020. The largest channel in this basis reproduces the gauge of
   the object colour solid with an RMS error of 5 % for chromaticities inside sRGB.
 
+## The smooth cap
+
+Every limit of ALDRT uses one function:
+
+```
+cap(x, L, n) = x / (1 + (x / L)^n)^(1/n)        x >= 0
+```
+
+It has the slope 1 at 0, stays below `min(x, L)`, and tends to `L`. It has no threshold and no
+piece, so it is smooth to every order. The power `n` sets how near the function stays to
+`min(x, L)`. The transform has no `if`, no clamp that changes a value, and no hard maximum of
+channels in the path of a colour; the largest channel is always a power norm.
+
 ## Stage 1: reach
 
 A colour outside the rendering basis has a negative channel. With `top = max(R)`, the distance of
-a channel is `dist_i = (top - R_i) / top`. Distances above 0.97 go through a hyperbola with slope 1
-at 0.97 and the asymptote 0.995. Each channel is then at least 0.005 of the largest channel, so
-all log ratios are finite. BT.2020 colours are not changed.
+a channel is `dist_i = (top - R_i) / top`, and the new distance is `cap(dist_i, 0.995, 32)`. Each
+channel is then at least 0.005 of the largest channel, so all log ratios are finite. A BT.2020
+primary (distance 0.95) changes its distance by 0.7 %.
 
 ## Stage 2: brilliance and tone
 
@@ -60,8 +74,9 @@ N' = a u / (u + b)
 ```
 
 `N` equals the grey value on the neutral axis and tends to the largest channel for a saturated
-colour. `a` and `b` come from two conditions: mid grey goes to `mid_grey_out` (0.10), and the scene
-value `0.18 * 2^(6.5 + log2 h)` goes to the peak `h`.
+colour. `a` and `b` come from two conditions: mid grey goes to `mid_grey_out` (0.10), and the
+asymptote is the peak: `a = h`, `b = h / mid_grey_out - 1`. The curve has no clip point. For SDR,
+the scene value 5.76 (5 stops above mid grey) gives 0.877 of the peak, and 46 gives 0.989.
 
 The curve is a hyperbola in `u`. Hyperbolas through the origin are Möbius maps and are closed under
 composition. For two displays 1 (lower peak) and 2 (higher peak) with the same `g`:
@@ -120,8 +135,8 @@ The output of the stage is `R' = N' rho'/brilliance(rho')`: the display colour h
 
 With the grey `G = N'` of equal brilliance, the distance of a display channel is
 `D_i = (G - d_i)/G`, and `D` is the 32-norm of the positive distances. A colour is outside the
-display gamut when `D > 1`. `D` in `[0.95, 1.30]` goes to `[0.95, 1]` through a hyperbola; larger
-distances go to 1.
+display gamut when `D > 1`. The new distance is `cap(D, 1, 8)`: it is below 1 for every colour, so
+no channel is negative. A colour on the gamut edge (`D = 1`) goes to 0.917.
 
 The colour goes to the distance on the log-ratio path of the rendering basis: a purity scale `s`
 in `(0, 1]` on all log ratios, found with 8 steps of a bracketed false-position search. The
@@ -129,8 +144,10 @@ distance grows with `s`, so the search has one root. A straight line to the grey
 light (`gamut_path = "linear"`) needs no search, but it turns deep reds to pink.
 
 **Peak limiter.** The largest display channel of a saturated colour is above its brilliance by
-`kappa = max(d)/N'`. The colour is scaled by `1 - w (1 - 1/kappa)`, `w = min(N'/h, 1)^4`. A neutral
-has `kappa = 1` and is not changed. At the peak, the largest channel equals the peak.
+the excess `E` (the 32-norm of the positive `(d_i - G)/G`). The room below the peak is
+`h/G - 1`. The colour keeps the part `phi = cap(room / E, 1, 4)` of its excess: it is scaled by
+`(1 + E phi) / (1 + E)`. Because `phi <= room / E`, the largest channel stays below the peak. A
+neutral has `E = 0` and is not changed.
 
 ## Parameters
 
@@ -140,12 +157,12 @@ has `kappa = 1` and is not changed. At the peak, the largest channel equals the 
 | `display_primaries` | sRGB | Primaries of the output |
 | `mid_grey_out` | 0.10 | Display-relative output of scene 0.18 |
 | `contrast` | 1.20 | Slope of the tone curve below the shoulder |
-| `clip_stops` | 6.5 | Scene stops above mid grey that reach the SDR peak |
 | `purity` | 1.15 | Purity factor below the shoulder |
 | `coupling` | 1.0 | Part of the dye coupling that is applied |
 | `bezold_bruecke` | 0.30 | Strength of the hue shift under shoulder compression |
 | `norm_p` | 16 | Power of the brilliance norm |
-| `gamut_threshold`, `gamut_limit` | 0.95, 1.30 | Start and end of the display gamut compression |
+| `gamut_power` | 8 | Power of the gamut cap: a larger value keeps more purity at the gamut edge and gives a sharper bend |
+| `limiter_power`, `reach_power` | 4, 32 | Powers of the caps of the peak limiter and of the reach |
 
 ## Known limits
 
@@ -154,3 +171,5 @@ has `kappa = 1` and is not changed. At the peak, the largest channel equals the 
 - The purity factor does not change with the luminance of the display. The Hunt effect predicts a
   lower factor for a brighter display.
 - The tone curve has no separate toe control.
+- The output never equals the peak. Scene values above 5 stops over mid grey use the last 12 % of
+  the SDR range.

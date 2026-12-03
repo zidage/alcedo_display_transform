@@ -4,18 +4,21 @@
 
 - On 108 exposure ramps from -8 to +10 stops, the SDR and the HDR output of ALDRT stay in the
   range of the display, and the luminance never decreases with exposure (2026-12-03).
-- The largest change of the Oklab step between neighbour samples of a ramp is 0.0062 for ALDRT,
-  0.0095 for ACES 2.0, 0.0054 for AgX (Blender), 0.0014 for AgX (Sobotka), and 0.0010 for OpenDRT.
-  OpenDRT and AgX (Sobotka) are smoother than ALDRT (2026-12-03, references).
+- Smoothness has its own file: [smoothness.md](smoothness.md). With the smooth forms, ALDRT is
+  level with OpenDRT on the ramps of this file (0.0012 against 0.0010) (smoothness.md,
+  2026-12-03).
 - Hue movement above mid grey, RMS in Oklab: ACES 2.0 1.9 degrees, ALDRT without the
   Bezold-Brücke shift 3.4, AgX (Blender) 5.9, ALDRT 6.9, AgX (Sobotka) 7.5, OpenDRT 12.0. The shift
   is the designed part of the ALDRT movement (2026-12-03, references).
-- ALDRT keeps more chroma at +3 stops than OpenDRT and AgX (0.088 against 0.072 and 0.066), and
+- ALDRT keeps more chroma at +3 stops than OpenDRT and AgX (0.084 against 0.072 and 0.066), and
   goes to white earlier than all of them at +6 stops (0.015 against 0.020 to 0.025)
-  (2026-12-03, references).
-- By eye, three points of the ALDRT defaults are open against OpenDRT: skin under red light is
-  pinker, the neutral scale and the colour sweep reach white 2 to 3 stops earlier, and the image
-  has more contrast and darker skin (2026-12-03, references).
+  (2026-12-03, references; ALDRT numbers of smoothness.md, 2026-12-03).
+- The neutral scale has no clip point: SDR scene 0.18 gives 10.0 nits, 2.88 gives 75.6, 23 gives
+  97.4; HDR (white 203, peak 1000) 0.18 gives 20.3, 2.88 gives 366, 23 gives 875
+  (smoothness.md, 2026-12-03).
+- By eye, two points of the ALDRT defaults are open against OpenDRT: skin under red light is
+  pinker, and the image has more contrast and darker skin (2026-12-03, references). The early
+  white of the colour sweep went with the clip point (smoothness.md, 2026-12-03).
 - The 2499 DRT is not in the comparison: its only public form is an encrypted file with terms
   that prohibit the extraction of the source (2026-12-03, references).
 - The tone curves of two displays nest exactly: the error of the closed-form map between the HDR
