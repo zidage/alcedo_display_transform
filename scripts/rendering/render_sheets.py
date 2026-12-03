@@ -44,6 +44,8 @@ IMAGES = [
     ("DSC_0454_BT709_linear.exr", "sRGB", 1.0),
     ("Sevilla_Park_stone_ring_closeup_linear_sRGB.0001.exr", "sRGB", 1.0),
     ("AAD_BT_709_CAT_02_5600k_to_D65.exr", "sRGB", 1.0),
+    ("AWGv4/B002C016_220405_B09C.00796.exr", "ARRI Wide Gamut 4", 1.0),
+    ("EGamut/AAD_Filmlight_EGamut.exr", "FilmLight E-Gamut", 1.0),
 ]
 
 

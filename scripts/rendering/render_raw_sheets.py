@@ -30,6 +30,11 @@ FILES = [
     "artificial_lights/1438651342.dng", "artificial_lights/1853211847.dng", "artificial_lights/3754960364.dng",
     "artificial_lights/5348631143.dng", "blue_clipping/_DSC9729.ARW", "night/0243399137.rw2", "night/DSC_4182.NEF",
     "night/8802757000.raf", "night/P1031516.RW2", "night/4928099113.nef",
+    # Daylight
+    "daylight/0691416133.dng", "daylight/3224436375.rw2", "daylight/5897833591.dng", "daylight/5965296318.rw2",
+    "daylight/8471933047.rw2", "landscape/_DSC0726.ARW", "landscape/_DSC4756.ARW", "plant/_DSC0180.ARW",
+    "plant/_DSC0237.ARW", "portrait/1099463.RW2", "portrait/P1031513.RW2", "portrait/P1031603.RW2",
+    "street/_DSC0155.NEF",
 ]
 SPACE = "ITU-R BT.2020"
 

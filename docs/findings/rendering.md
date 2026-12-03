@@ -19,8 +19,11 @@
   (smoothness.md, 2026-12-03).
 - Blue lights far outside the display gamut render as a saturated blue with less than 2 % of red
   and green, near OpenDRT (2026-12-03, softer coloured lights).
-- By eye, one point of the ALDRT defaults is open against OpenDRT: the image has more contrast
-  and darker skin (2026-12-03, references). The pink skin under red light went with the hue flow
+- One point of the ALDRT defaults is open against OpenDRT: ALDRT is darker and has more contrast,
+  at the level of ACES 2.0 (mid grey 0.100 against 0.124). It shows in every daylight sheet
+  (2026-12-03, wide-gamut EXR and daylight RAW).
+- The flare of a red light goes through orange to yellow-white in ALDRT, as in the film print;
+  OpenDRT keeps it red (2026-12-03, wide-gamut EXR and daylight RAW). The pink skin under red light went with the hue flow
   (film.md, 2026-12-03). The early
   white of the colour sweep went with the clip point (smoothness.md, 2026-12-03).
 - The 2499 DRT is not in the comparison: its only public form is an encrypted file with terms
@@ -39,6 +42,27 @@
   noise).
 
 ## Entries
+
+### 2026-12-03 Wide-gamut EXR files and daylight RAW files
+
+- **Source**: `python scripts/rendering/render_sheets.py` with `AWGv4/B002C016_220405_B09C.00796.exr`
+  (linear ARRI Wide Gamut 4) and `EGamut/AAD_Filmlight_EGamut.exr` (linear FilmLight E-Gamut);
+  `python scripts/rendering/render_raw_sheets.py` with 13 daylight RAW files of the Alcedo Studio
+  sample set (`daylight`, `landscape`, `plant`, `portrait`, `street`). Sheets of six tiles. Check by
+  eye of the author of the prototype on 2 EXR sheets and 5 RAW sheets
+  (`daylight/5897833591`, `daylight/8471933047`, `portrait/P1031603`, `plant/_DSC0237`,
+  `landscape/_DSC0726`); the other 8 RAW sheets were rendered and not viewed.
+- **Result**, `AWGv4` (a diver with a red light): no artefact. The flare of the red light goes
+  through orange to a yellow-white core in ALDRT, as in the film print; in OpenDRT it stays red
+  with a smaller pink-white core. The lit face is red in both.
+- **Result**, `EGamut` (colour charts in a white tent): the colours are near OpenDRT and ACES 2.0.
+  The white tent is a little darker in ALDRT than in OpenDRT.
+- **Result**, daylight RAW files: no artefact and no hue defect seen. In each viewed sheet ALDRT
+  is near ACES 2.0 in brightness and contrast, and darker with more contrast than OpenDRT and AgX.
+  Mid grey on the neutral scale: ALDRT 0.100, OpenDRT 0.124 (display-linear); scene 1.0: ALDRT
+  0.46, OpenDRT 0.52.
+- **Not done**: a review by the user; a change of `mid_grey_out` or `contrast`.
+- **Effect**: Current state, the statement on the open point against OpenDRT.
 
 ### 2026-12-03 Chroma noise and the per-channel gamut cap
 
