@@ -125,7 +125,7 @@ ARGS_VARIANTS = [
     ("limiter_power", 2.0),
     ("limiter_power", 8.0),
     ("reach_power", 8.0),
-    ("bezold_bruecke", 0.0),
+    ("hue_flow", 0.0),
     ("coupling", 0.0),
     ("purity", 1.0),
 ]

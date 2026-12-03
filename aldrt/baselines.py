@@ -38,6 +38,7 @@ def _srgb_decode(v: np.ndarray) -> np.ndarray:
 
 
 REFERENCES = ("ACES 2.0", "OpenDRT", "AgX (Blender)", "AgX (Sobotka)")
+FILM_EXPOSURE_EV = -0.351
 
 
 def reference_display_linear(name: str, rgb: np.ndarray, space: str) -> np.ndarray:
@@ -51,6 +52,12 @@ def reference_display_linear(name: str, rgb: np.ndarray, space: str) -> np.ndarr
 
     if name == "ACES 2.0":
         return _srgb_decode(aces2(io.to_ap0(rgb, space)))
+    if name == "Film 5207 + 2383":
+        from . import film_reference
+
+        M_ap1 = np.linalg.inv(cm.space_matrix_d65("ACEScg")) @ cm.space_matrix_d65(space)
+        # -0.351 EV: the mid grey of the film print then has the luminance 0.10, as ALDRT has.
+        return film_reference.film_print(np.asarray(rgb, dtype=np.float64) @ M_ap1.T, exposure_ev=FILM_EXPOSURE_EV)
     M = np.linalg.inv(cm.space_matrix_d65("sRGB")) @ cm.space_matrix_d65(space)
     lin709 = np.asarray(rgb, dtype=np.float64) @ M.T
     if name == "OpenDRT":

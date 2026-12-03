@@ -52,6 +52,13 @@ D_YB = _GI[0, 0] * E_YB + _GI[0, 1] * E_RG
 D_RG = _GI[1, 0] * E_YB + _GI[1, 1] * E_RG
 
 
+# Orthonormal frame of the log-ratio plane: the first vector is yellow (575 nm), the second is
+# perpendicular to it on the side of green (505 nm).
+E_PLANE_1 = E_YB
+_e2 = E_RG - (E_RG @ E_YB) * E_YB
+E_PLANE_2 = _e2 / np.linalg.norm(_e2)
+
+
 @dataclass
 class Params:
     # Display
@@ -70,7 +77,12 @@ class Params:
     # Purity
     purity: float = 1.15  # gain of the log ratios below the shoulder
     coupling: float = 1.0  # 1: purity follows the slope of the tone curve as in a dye layer
-    bezold_bruecke: float = 0.30  # strength of the hue shift under shoulder compression
+    hue_flow: float = 0.70  # rate of the hue shift toward the attractors under shoulder compression
+    hue_flow_gain_deg: float = 180.0  # scale of the largest shift
+    hue_flow_fade: float = 0.15  # log-ratio radius below which the shift fades out
+    # Zeros of the shift in the log-ratio plane, degrees from the yellow axis toward green:
+    # attractor yellow (575 nm), repeller, attractor cyan-blue (490 nm), repeller.
+    hue_flow_zeros_deg: tuple = (0.0, 70.0, 138.0, 222.0)
     # Reach: colours outside the rendering basis
     reach_floor: float = 0.005  # lowest ratio of a channel to the largest channel after the reach
     reach_power: float = 32.0  # sharpness of the reach cap
@@ -165,14 +177,23 @@ def render(rgb: np.ndarray, M_in_to_XYZ: np.ndarray, p: Params, stages: dict | N
     secant = 1.0 - (np.log(u + b) - np.log(u * np.exp(-gd) + b)) / gd
     k = p.purity * (1.0 - p.coupling * (1.0 - secant))
 
-    # 3b. Bezold-Bruecke: under shoulder compression the red-green part of the log ratios loses
-    #     against the yellow-blue part.
+    # 3b. Hue flow: under shoulder compression the hue moves toward two attractors, yellow and
+    #     cyan-blue, as it does in a film print. The shift field has its zeros at the attractors
+    #     and at the two repellers between them; a colour moves the part w of the way that the
+    #     field gives, so it does not pass its attractor.
     mean_c = np.mean(c, axis=-1, keepdims=True)
     cp = c - mean_c
-    yb = cp @ D_YB
-    rg = cp @ D_RG
-    f_rg = (1.0 - t * t) ** p.bezold_bruecke
-    cp2 = yb[..., None] * E_YB + (rg * f_rg)[..., None] * E_RG
+    pa = cp @ E_PLANE_1
+    pb = cp @ E_PLANE_2
+    radius2 = pa * pa + pb * pb
+    theta = np.arctan2(pb, pa)
+    field = np.radians(p.hue_flow_gain_deg) * np.ones_like(theta)
+    for zero in p.hue_flow_zeros_deg:
+        field = field * np.sin(0.5 * (theta - np.radians(zero)))
+    f_rg = 1.0 - (1.0 - t * t) ** p.hue_flow
+    shift = f_rg * field * radius2 / (radius2 + p.hue_flow_fade**2)
+    cs_, sn_ = np.cos(shift), np.sin(shift)
+    cp2 = (pa * cs_ - pb * sn_)[..., None] * E_PLANE_1 + (pa * sn_ + pb * cs_)[..., None] * E_PLANE_2
     c2 = k[..., None] * cp2
     rho2 = np.exp(c2 - np.max(c2, axis=-1, keepdims=True))
     R2 = N_out[..., None] * rho2 / brilliance(rho2)[..., None]

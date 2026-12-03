@@ -92,7 +92,7 @@ def main() -> None:
 
     cases = {
         "ALDRT SDR sRGB": transform.Params(),
-        "ALDRT SDR sRGB, bezold_bruecke 0": transform.Params(bezold_bruecke=0.0),
+        "ALDRT SDR sRGB, hue_flow 0": transform.Params(hue_flow=0.0),
         "ALDRT SDR sRGB, linear gamut path": transform.Params(gamut_path="linear"),
         "ALDRT HDR 1000 nits P3 (white 203)": transform.Params(display_primaries="DCI-P3", reference_white_nits=203.0, peak_nits=1000.0),
     }

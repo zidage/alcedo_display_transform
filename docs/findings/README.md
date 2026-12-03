@@ -10,6 +10,7 @@ data. Each file holds the present knowledge of its category and the dated entrie
 | [brilliance_norm.md](brilliance_norm.md) | Norms for the tone-mapped quantity against the object colour solid |
 | [rendering.md](rendering.md) | Renderings: numbers on ramps and checks of test images by eye |
 | [smoothness.md](smoothness.md) | Step changes on exposure, hue, and purity sweeps, and their sources |
+| [film.md](film.md) | The film print of the film lab as a reference: purity and hue by exposure |
 
 ## Structure of a findings file
 

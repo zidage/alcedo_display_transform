@@ -2,7 +2,7 @@
 
 Run: python scripts/rendering/render_sheets.py [name filter]
 Output: results/rendering/images/<name>.png, not committed. Tiles, left to right and top to
-bottom: ALDRT, ACES 2.0, OpenDRT, AgX (Blender). Each tile has its name in the top left corner.
+bottom: ALDRT, film print (Kodak 5207 on 2383), OpenDRT, ACES 2.0, AgX (Blender), AgX (Sobotka). Each tile has its name in the top left corner.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ IMAGES = [
 ]
 
 
-TILES = ("ALDRT", "ACES 2.0", "OpenDRT", "AgX (Blender)")
+TILES = ("ALDRT", "Film 5207 + 2383", "OpenDRT", "ACES 2.0", "AgX (Blender)", "AgX (Sobotka)")
 
 
 def label(tile: np.ndarray, text: str) -> np.ndarray:
@@ -76,10 +76,10 @@ def main() -> None:
     for name, space, gain in IMAGES:
         if flt and flt not in name:
             continue
-        rgb = io.read_exr(DATA / name, max_side=960) * gain
+        rgb = io.read_exr(DATA / name, max_side=720) * gain
         t = render_tiles(rgb, space, params)
         v = np.ones((t[0].shape[0], 6, 3))
-        rows = [np.concatenate([t[0], v, t[1]], axis=1), np.concatenate([t[2], v, t[3]], axis=1)]
+        rows = [np.concatenate([t[0], v, t[1], v, t[2]], axis=1), np.concatenate([t[3], v, t[4], v, t[5]], axis=1)]
         sheet = np.concatenate([rows[0], np.ones((6, rows[0].shape[1], 3)), rows[1]], axis=0)
         io.write_png(OUT / (Path(name).stem + ".png"), sheet)
         print(name, rgb.shape, f"max={rgb.max():.1f}")

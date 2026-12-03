@@ -12,6 +12,9 @@
   and reported only the interface. The author of ALDRT did not read the third-party files. The
   third-party files are in `data/third_party/` and are not in the repository
   (2026-12-03, comparison renderers).
+- The film lab of Alcedo Studio (MIT, with film data of `spectral_film_lut`, MIT) is a measured
+  reference: ALDRT reads its renderings through `aldrt/film_reference.py` and holds no code or data
+  of it (film.md, 2026-12-03).
 - The 2499 DRT has no usable public source: only an encrypted file, with terms that prohibit the
   extraction of the source (2026-12-03, comparison renderers).
 - The code and the documents of this repository have the MIT licence. The test images of

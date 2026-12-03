@@ -13,7 +13,7 @@ ALDRT has five principles. Each one is one closed-form stage.
 | Tone-map brilliance, not luminance | Gauge of the Rösch-MacAdam object colour solid; Evans (brilliance, zero grey content); Helmholtz-Kohlrausch effect | 2 |
 | Change purity in the density domain | Film: dye densities add, so a purity change is one factor on the log ratios of the channels | 3 |
 | Couple purity to the tone curve | Film: the dye amount of a layer follows the slope of its characteristic curve | 3 |
-| Give the hue shift that the eye would have had | Bezold-Brücke effect: at high intensity, hues move toward yellow and blue | 3b |
+| Move the hue as a film print does | Film print (5207 on 2383): under shoulder compression, hues go to yellow and to cyan-blue. The Bezold-Brücke effect has the same yellow | 3b |
 | One family of tone curves for all displays | Möbius maps are closed under composition | 2 |
 | No piece and no threshold in a stage | Each limit is the same smooth cap; a kink of a stage is a visible band in a gradient | 1, 4 |
 
@@ -114,19 +114,27 @@ range that is not used. For a deep colour the secant is larger, so saturated col
 purity longer than pale colours. The smallest channel gets the value that a tone curve on each
 channel gives; the middle channel keeps the hue.
 
-### Stage 3b: Bezold-Brücke shift
+### Stage 3b: hue flow
 
-The tone curve removes intensity. In the scene, that intensity moves hues toward yellow and blue.
-ALDRT applies this shift in the log-ratio plane. The plane has two axes: yellow-blue (the direction
-of 575 nm light) and red-green (the direction of 505 nm light). These are the hues that the
-Bezold-Brücke effect leaves in place. The red-green coordinate gets the factor
+Under shoulder compression, the hue of a film print moves toward two attractors: yellow (the
+direction of 575 nm light) and cyan-blue (near 490 nm). ALDRT applies this movement as a rotation
+in the log-ratio plane. The angle `theta` of a colour is measured from the yellow axis toward
+green. The shift field has four zeros `z`: the attractors at 0 and 138 degrees and the repellers
+at 70 and 222 degrees:
 
 ```
-f_rg = (1 - t^2) ^ beta,   t = N'/a,   beta = bezold_bruecke (0.30)
+field(theta) = G * product_i sin( (theta - z_i) / 2 )          G = 180 degrees
+w            = 1 - (1 - t^2)^hue_flow,   t = N'/h,   hue_flow = 0.70
+shift        = w * field(theta) * r^2 / (r^2 + 0.15^2)         r = radius of the log ratios
 ```
 
-Red and orange lights go to yellow before they go to white. Cyan and violet lights go to blue.
-Blue, green, and yellow keep their hue.
+The rotation by `shift` keeps the radius. Because `w <= 1` and `theta + field(theta)` rises with
+`theta`, a colour does not pass its attractor and two hues do not change their order. The factor
+with `r` takes the shift to zero at the neutral axis, so the stage is smooth there.
+
+Red and orange lights go through yellow to white. Blue and violet lights go through cyan to white.
+Yellow and cyan-blue keep their hue. The zeros and the gain are set from the measured film
+([film.md](findings/film.md)).
 
 The output of the stage is `R' = N' rho'/brilliance(rho')`: the display colour has the brilliance
 `N'` exactly.
@@ -159,7 +167,8 @@ neutral has `E = 0` and is not changed.
 | `contrast` | 1.20 | Slope of the tone curve below the shoulder |
 | `purity` | 1.15 | Purity factor below the shoulder |
 | `coupling` | 1.0 | Part of the dye coupling that is applied |
-| `bezold_bruecke` | 0.30 | Strength of the hue shift under shoulder compression |
+| `hue_flow` | 0.70 | Rate of the hue flow under shoulder compression; 0 keeps the hue |
+| `hue_flow_zeros_deg` | 0, 70, 138, 222 | Attractors (first and third) and repellers of the hue flow |
 | `norm_p` | 16 | Power of the brilliance norm |
 | `gamut_power` | 8 | Power of the gamut cap: a larger value keeps more purity at the gamut edge and gives a sharper bend |
 | `limiter_power`, `reach_power` | 4, 32 | Powers of the caps of the peak limiter and of the reach |

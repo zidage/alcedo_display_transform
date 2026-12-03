@@ -20,8 +20,9 @@ from film (densities, dye coupling) and its constants from psychophysical data.
 3. **Couple purity to the tone curve as a dye layer does.** The factor is the secant of the tone
    curve between the smallest channel and the brilliance. Pale colours go to white early,
    saturated colours hold.
-4. **Apply the Bezold-Brücke shift** for the intensity that the tone curve removes: red lights go
-   through yellow to white, cyan and violet lights go to blue.
+4. **Move the hue as a film print does** under shoulder compression: red lights go through yellow
+   to white, blue and violet lights go through cyan. The attractors are measured on Kodak 5207
+   printed on 2383.
 5. **One family of tone curves.** The SDR tone curve is an exact closed-form map of the HDR tone
    curve, for each pair of displays.
 
@@ -43,7 +44,8 @@ python scripts/rendering/measure_ramps.py
 python scripts/smoothness/locate_steps.py        # needs the comparison renderers
 python scripts/comparison/build.py               # OpenDRT as a local library (needs g++)
 python scripts/comparison/fetch_agx.py           # AgX OpenColorIO configs
-python scripts/rendering/render_sheets.py        # ALDRT, ACES 2.0, OpenDRT, AgX
+python scripts/film/rolloff_study.py             # needs D:\Projects\alcedo-film-lab and its venv
+python scripts/rendering/render_sheets.py        # ALDRT, film print, OpenDRT, ACES 2.0, AgX
 ```
 
 ```python

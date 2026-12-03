@@ -15,6 +15,8 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
 - Test images: `https://github.com/sobotka/Testing_Imagery`, cloned to `data/Testing_Imagery`
   (2026-12-03).
 - The comparison shows OpenDRT, the 2499 DRT, and AgX beside ACES 2.0 (2026-12-03).
+- The film data of the film lab (for example 250D on 2383) is a model for the roll-off
+  (2026-12-03).
 
 ## Steps
 
@@ -26,19 +28,21 @@ the measurements. The production code (Vulkan and Metal) is done in the Alcedo S
    [rendering.md](findings/rendering.md). The 2499 DRT has no usable source.
 4. **Smoothness.** Sources of step changes found and removed; ALDRT is level with OpenDRT. Done
    2026-12-03: [smoothness.md](findings/smoothness.md).
-5. **Look review.** Sheets of the test images and of RAW files of the Alcedo Studio sample set,
+5. **Film reference.** Roll-off of 5207 on 2383 measured; the hue stage follows its attractors.
+   Done 2026-12-03: [film.md](findings/film.md).
+6. **Look review.** Sheets of the test images and of RAW files of the Alcedo Studio sample set,
    SDR and HDR, reviewed by the user. Defaults of `purity`, `contrast`, `mid_grey_out`, and
-   `bezold_bruecke` change in place from the review.
-6. **Open design items.** A closed form or a fixed low step count for the display gamut stage;
+   `hue_flow` change in place from the review.
+7. **Open design items.** A closed form or a fixed low step count for the display gamut stage;
    the purity factor as a function of the display luminance (Hunt effect); a toe control; the
    brightness of saturated colours against Helmholtz-Kohlrausch data.
-7. **Shader reference.** One Slang file and one Metal file with the same numbers as the NumPy form
+8. **Shader reference.** One Slang file and one Metal file with the same numbers as the NumPy form
    to 1e-5, plus the time for each megapixel on the GPU.
-8. **Integration plan** for Alcedo Studio: the DRT method, its parameters, the HDR encodings, and
+9. **Integration plan** for Alcedo Studio: the DRT method, its parameters, the HDR encodings, and
    the archive of the OpenDRT code.
 
 ## Items that need the user
 
-- A review of the sheets in `results/rendering/images/` (step 5).
+- A review of the sheets in `results/rendering/images/` (step 6).
 - The 2499 DRT: a 3D LUT (65 points, input linear Rec.709 through a log shaper, output Rec.709
   SDR) that the user exports from DaVinci Resolve, or the choice to leave it out.

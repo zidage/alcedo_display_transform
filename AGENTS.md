@@ -24,7 +24,8 @@ OpenDRT files of the Alcedo Studio repository. Work from papers, public descript
 mathematics. Use ACES 2.0 only as a comparison rendering through OpenColorIO. OpenDRT and AgX run as black
 boxes through `aldrt/baselines.py`; do not read `data/third_party/`, and change the glue code in
 `scripts/comparison/` only through an isolated agent that reports the interface alone. Record each source
-in `docs/findings/prior_art.md`.
+in `docs/findings/prior_art.md`. The film lab (`D:\Projects\alcedo-film-lab`, MIT) is open to read
+and is used through `aldrt/film_reference.py`.
 
 ## Findings, not decisions
 
