@@ -1,4 +1,4 @@
-"""Worker of aldrt.film_reference: renders a list of AP1 pixels through the print method of alcedo-film-lab.
+"""Worker of references.film_reference: renders a list of AP1 pixels through the print method of alcedo-film-lab.
 
 Run it with the Python of the virtual environment of the film lab (build/tmp/p6/venv), not with the
 Python of this repository:

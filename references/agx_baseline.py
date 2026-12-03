@@ -5,7 +5,7 @@ holds no part of the transform: only file locations and the display/view names o
 The config files are third-party material and live in data/third_party/agx/ (git-ignored);
 scripts/comparison/fetch_agx.py downloads them and writes SOURCES.json with URL and commit.
 
-    from aldrt.agx_baseline import agx, OUTPUT_TRANSFER
+    from references.agx_baseline import agx, OUTPUT_TRANSFER
     display = agx(rgb_linear_rec709, variant="blender")
 """
 

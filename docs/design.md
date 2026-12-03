@@ -47,7 +47,8 @@ All bases have the white D65, and the neutral axis of the input stays neutral.
 
 ## The smooth cap
 
-Every limit of ALDRT uses one function:
+Every limit of ALDRT uses one function. It is the compression curve of the ACES Reference Gamut
+Compression with the threshold 0, which is also a p-norm soft minimum of `x` and `L`:
 
 ```
 cap(x, L, n) = x / (1 + (x / L)^n)^(1/n)        x >= 0
@@ -189,6 +190,22 @@ neutral has `E = 0` and is not changed.
 | `norm_p` | 16 | Power of the brilliance norm |
 | `gamut_power` | 16 | Power of the gamut cap: a larger value keeps more purity at the gamut edge and gives a sharper bend |
 | `limiter_power`, `reach_power` | 4, 32 | Powers of the caps of the peak limiter and of the reach |
+
+## Sources of the parts
+
+ALDRT uses published mathematics for several parts. The complete list, and the parts that the lab
+did not find elsewhere, are in [prior_art.md](findings/prior_art.md).
+
+| Part | Source |
+| --- | --- |
+| Tone curve `a u / (u + b)` | Naka and Rushton (1966); the Hill equation |
+| Norm near the largest channel | maxRGB tone mapping (ITU-R BT.2390, SMPTE ST 2094-40); Evans (1974) |
+| Smooth cap; distance of a channel to an achromatic value (stages 1 and 4) | ACES Reference Gamut Compression |
+| Exponent on the ratios to a norm, linked to the tone curve | Schlick (1994); Tumblin and Turk (1999); Mantiuk et al. (2009) |
+| Middle channel placed by hue between the largest and the smallest | Hue-preserving RGB tone curve of the Adobe DNG SDK |
+| Primaries chosen for hue constancy; log-ratio chromaticity | ROMM RGB (Spaulding et al. 2000); Berens and Finlayson (2000) |
+| Hues at 575 nm and 505 nm as the axes of the log-ratio plane | Purdy (1931) |
+| Mid grey 0.10; reference white 203 nits | ACES 2.0 documentation; ITU-R BT.2408 |
 
 ## Known limits
 

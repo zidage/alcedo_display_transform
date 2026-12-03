@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT))
 
 import colour
 
-from aldrt import baselines, colorimetry as cm, film_reference, io, transform
+from aldrt import colorimetry as cm, io, transform
+from references import baselines, film_reference
 
 OUT = ROOT / "results" / "film"
 STOPS = np.arange(-4.0, 8.0001, 1.0)

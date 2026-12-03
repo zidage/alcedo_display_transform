@@ -24,7 +24,8 @@ sys.path.insert(0, str(ROOT))
 
 import colour
 
-from aldrt import baselines, colorimetry as cm, io, transform
+from aldrt import colorimetry as cm, io, transform
+from references import baselines
 
 OUT = ROOT / "results" / "rendering"
 STOPS = np.arange(-8.0, 10.0001, 0.125)

@@ -24,7 +24,8 @@ sys.path.insert(0, str(ROOT))
 
 import colour
 
-from aldrt import baselines, colorimetry as cm, io, transform  # sets the OpenEXR flag of OpenCV
+from aldrt import colorimetry as cm, io, transform  # sets the OpenEXR flag of OpenCV
+from references import baselines
 
 import cv2  # noqa: E402
 

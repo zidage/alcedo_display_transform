@@ -4,7 +4,7 @@
 
 - The reference is the film lab of Alcedo Studio (`D:\Projects\alcedo-film-lab`, MIT): Kodak
   VISION3 250D (5207) printed on Kodak 2383, run for each pixel alone with halation, light spread,
-  and flare off. `aldrt/film_reference.py` calls it. At -0.351 EV its mid grey has the luminance
+  and flare off. `references/film_reference.py` calls it. At -0.351 EV its mid grey has the luminance
   0.10, the mid grey of ALDRT (2026-12-03).
 - In the highlights, the purity factor of the film falls as the dye coupling of ALDRT predicts.
   For a blue ramp from +2 to +6 stops the film has 0.99, 0.57, 0.32, 0.18, 0.09 and ALDRT has

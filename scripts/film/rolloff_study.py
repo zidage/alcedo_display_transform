@@ -30,7 +30,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from aldrt import baselines, colorimetry as cm, film_reference, io, transform
+from aldrt import colorimetry as cm, io, transform
+from references import baselines, film_reference
 
 OUT = ROOT / "results" / "film"
 STOPS = np.arange(-6.0, 9.0001, 0.25)

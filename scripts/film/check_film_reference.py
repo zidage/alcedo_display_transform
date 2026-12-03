@@ -1,4 +1,4 @@
-"""Checks of aldrt.film_reference.film_print (Kodak 5207 printed on Kodak 2383).
+"""Checks of references.film_reference.film_print (Kodak 5207 printed on Kodak 2383).
 
 Run: python scripts/film/check_film_reference.py
 
@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from aldrt import colorimetry as cm  # noqa: E402
-from aldrt import film_reference as fr  # noqa: E402
+from references import film_reference as fr  # noqa: E402
 from aldrt import io as lab_io  # noqa: E402
 
 IMAGE = REPO_ROOT / "data" / "Testing_Imagery" / "DSC_0454_BT709_linear.exr"

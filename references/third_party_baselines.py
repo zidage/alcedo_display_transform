@@ -5,7 +5,7 @@ builds from the unmodified third-party DCTL files under `data/third_party/`
 (git-ignored). This module only loads a library, selects options of the DCTL by
 name, and passes pixels through. It holds no third-party code.
 
-    from aldrt.third_party_baselines import opendrt, jp2499, OUTPUT_TRANSFER
+    from references.third_party_baselines import opendrt, jp2499, OUTPUT_TRANSFER
 
     display = opendrt(rgb_linear_rec709)            # SDR, Rec.709, 2.4 power
     display_hdr = opendrt(rgb_linear_rec709, "hdr")  # Rec.2020 PQ, 1000 nits

@@ -47,8 +47,8 @@ def reference_display_linear(name: str, rgb: np.ndarray, space: str) -> np.ndarr
     The third-party transforms run as compiled or configured black boxes; their files are in
     data/third_party (not committed). See scripts/comparison.
     """
-    from . import colorimetry as cm
-    from . import io
+    from aldrt import colorimetry as cm
+    from aldrt import io
 
     if name == "ACES 2.0":
         return _srgb_decode(aces2(io.to_ap0(rgb, space)))

@@ -12,6 +12,7 @@ This repository holds the research and the Python reference of **ALDRT**, the di
   commit as `aldrt/transform.py`.
 - [docs/findings/](docs/findings/README.md): what the lab knows, by category and by date.
 - `aldrt/`: the reference implementation and its helpers.
+- `references/`: comparison renderings; not part of ALDRT.
 - `scripts/<category>/`: the experiment scripts (committed).
 - `results/<category>/`: text results (committed). `results/**/images/` is not committed.
 - `data/`: test images (not committed). `build/tmp/`: temporary files (not committed).
@@ -20,12 +21,18 @@ This repository holds the research and the Python reference of **ALDRT**, the di
 
 The purpose of ALDRT is a transform without GPL code. Do not open, copy, or port the source code
 of OpenDRT, darktable, RawTherapee, or another GPL work for this repository, and do not read the
-OpenDRT files of the Alcedo Studio repository. Work from papers, public descriptions, and
-mathematics. Use ACES 2.0 only as a comparison rendering through OpenColorIO. OpenDRT and AgX run as black
-boxes through `aldrt/baselines.py`; do not read `data/third_party/`, and change the glue code in
-`scripts/comparison/` only through an isolated agent that reports the interface alone. Record each source
-in `docs/findings/prior_art.md`. The film lab (`D:\Projects\alcedo-film-lab`, MIT) is open to read
-and is used through `aldrt/film_reference.py`.
+OpenDRT files of the Alcedo Studio repository or `data/third_party/`. Work from papers, public
+descriptions, and mathematics.
+
+- The comparison renderings (ACES 2.0, OpenDRT, AgX, the film print) are in the package
+  `references/`. It is not part of ALDRT. Nothing of `aldrt/` imports it.
+- Change the glue code in `scripts/comparison/` and in `references/` only through a separate agent
+  that reports the interface alone.
+- The film lab (`D:\Projects\alcedo-film-lab`, MIT) is open to read.
+- Do not fit a parameter of ALDRT to the output of OpenDRT by a numeric search. A choice of a
+  default by eye beside the comparison sheets is acceptable.
+- Record each source in `docs/findings/prior_art.md`. State what ALDRT shares with published work;
+  claim as new only what the lab and a reviewer did not find elsewhere.
 
 ## Findings, not decisions
 

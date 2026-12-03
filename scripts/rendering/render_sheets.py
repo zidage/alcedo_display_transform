@@ -17,7 +17,8 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from aldrt import baselines, io, transform
+from aldrt import io, transform
+from references import baselines
 
 DATA = ROOT / "data" / "Testing_Imagery"
 OUT = ROOT / "results" / "rendering" / "images"

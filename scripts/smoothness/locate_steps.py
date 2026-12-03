@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT))
 
 import colour
 
-from aldrt import baselines, colorimetry as cm, io, transform
+from aldrt import colorimetry as cm, io, transform
+from references import baselines
 
 OUT = ROOT / "results" / "smoothness"
 M2020 = cm.space_matrix_d65("ITU-R BT.2020")

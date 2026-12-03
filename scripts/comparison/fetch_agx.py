@@ -1,7 +1,7 @@
 """Download the two public AgX OpenColorIO configs into data/third_party/agx/.
 
 The files are third-party material and stay outside the committed tree (data/ is git-ignored).
-Nothing of them is read here except for the copy; aldrt/agx_baseline.py runs them through
+Nothing of them is read here except for the copy; references/agx_baseline.py runs them through
 OpenColorIO as a black box.
 
     python scripts/comparison/fetch_agx.py            # both configs
