@@ -44,6 +44,23 @@
 
 ## Entries
 
+### 2026-12-03 Alcedo Studio default roll-off 1.28: skies
+
+- **Source**: the user reviewed ALDRT in Alcedo Studio (product default look: +1.5 EV, RGB curve
+  Cl. Digit, saturation +30) and found that skies go to white too fast, worst with Cl. Digit and
+  better with the Kodak 2383 curve. Sweep of two Rec.709 sky colours (deep 0.10, 0.22, 0.62;
+  pale 0.40, 0.55, 0.85) by exposure of Y through `transform.render`, after the product curve
+  (per channel in ACEScc) and saturation (temporary script in the Alcedo session).
+- **Result**: purity `(max - min) / max` of the deep sky on the display, at +2 and +3 stops of Y:
+  Cl. Digit, `rolloff` 1.9, saturation 1.3: 0.26 and 0.04. Cl. Digit, 1.28, 1.3: 0.55 and 0.19,
+  but the blue channel reaches 255 at +2 stops (the curve slope 1.8 stretches the log ratios).
+  Cl. Digit with the shoulder of 2383, 1.28, 1.15: 0.61 and 0.29. The sky goes to white about
+  1 stop later.
+- **Effect**: Alcedo Studio defaults `rolloff` 1.28 (the lab keeps 1.9), import saturation +15,
+  and Cl. Digit with the shoulder of 2383 (Alcedo `tone_curve_preset_study.md`, section 4.6).
+  The coloured lights of the entry "Softer coloured lights" keep more purity at 1.28 than at
+  the 1.9 chosen there. Current state: unchanged, since the lab defaults stay.
+
 ### 2026-12-03 Showcase stage photo and the review of the user
 
 - **Source**: `python scripts/rendering/render_raw_sheets.py showcase`
